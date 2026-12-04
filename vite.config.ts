@@ -1,0 +1,85 @@
+import inertia from '@inertiajs/vite';
+import { wayfinder } from '@laravel/vite-plugin-wayfinder';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import laravel from 'laravel-vite-plugin';
+import { bunny } from 'laravel-vite-plugin/fonts';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig({
+    plugins: lazyPlugins(() => [
+        laravel({
+            input: ['resources/css/app.css', 'resources/js/app.tsx'],
+            refresh: true,
+            fonts: [
+                bunny('Manrope', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'latin-ext', 'cyrillic'],
+                    preload: [{ weight: 400, style: 'normal' }],
+                }),
+                bunny('Playfair Display', {
+                    weights: [500, 600, 700],
+                    styles: ['normal', 'italic'],
+                    subsets: ['latin', 'latin-ext', 'cyrillic'],
+                    preload: [{ weight: 600, style: 'normal' }],
+                }),
+            ],
+        }),
+        inertia(),
+        react({ compiler: true }),
+        tailwindcss(),
+        wayfinder({
+            formVariants: true,
+        }),
+    ]),
+    server: {
+        watch: {
+            ignored: [
+                '**/.agents/**',
+                '**/.claude/**',
+                '**/.cursor/**',
+                '**/.junie/**',
+                '**/vendor/**',
+            ],
+        },
+    },
+    lint: {
+        ignorePatterns: [
+            'vendor/**',
+            'node_modules/**',
+            'public/**',
+            'bootstrap/ssr/**',
+            'tailwind.config.js',
+            'resources/js/actions/**',
+            'resources/js/components/ui/*',
+            'resources/js/routes/**',
+            'resources/js/wayfinder/**',
+        ],
+        options: {
+            denyWarnings: true,
+            typeAware: true,
+        },
+    },
+    fmt: {
+        printWidth: 80,
+        tabWidth: 4,
+        singleQuote: true,
+        semi: true,
+        singleAttributePerLine: false,
+        htmlWhitespaceSensitivity: 'css',
+        ignorePatterns: [
+            '.github/**',
+            '.claude/**',
+            '.mcp.json',
+            'AGENTS.md',
+            'boost.json',
+            'composer.json',
+            'resources/js/components/ui/*',
+            'resources/views/mail/*',
+        ],
+        sortTailwindcss: {
+            functions: ['clsx', 'cn', 'cva'],
+            stylesheet: 'resources/css/app.css',
+        },
+    },
+});

@@ -1,0 +1,188 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display:
+        'Playfair Display', ui-serif, Georgia, 'Times New Roman', serif;
+
+    /* Brand palette — warm, editorial, food-first */
+    --color-cream: oklch(0.975 0.014 82);
+    --color-parchment: oklch(0.945 0.024 80);
+    --color-ink: oklch(0.235 0.022 45);
+    --color-paprika: oklch(0.585 0.155 37);
+    --color-paprika-dark: oklch(0.5 0.14 35);
+    --color-saffron: oklch(0.83 0.135 82);
+    --color-olive: oklch(0.52 0.075 122);
+    --color-sage: oklch(0.9 0.035 125);
+    --color-plum: oklch(0.38 0.07 350);
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    --background: oklch(0.975 0.014 82);
+    --foreground: oklch(0.235 0.022 45);
+    --card: oklch(0.99 0.008 85);
+    --card-foreground: oklch(0.235 0.022 45);
+    --popover: oklch(0.99 0.008 85);
+    --popover-foreground: oklch(0.235 0.022 45);
+    --primary: oklch(0.585 0.155 37);
+    --primary-foreground: oklch(0.985 0.01 85);
+    --secondary: oklch(0.945 0.024 80);
+    --secondary-foreground: oklch(0.3 0.03 45);
+    --muted: oklch(0.945 0.02 80);
+    --muted-foreground: oklch(0.47 0.03 50);
+    --accent: oklch(0.93 0.045 80);
+    --accent-foreground: oklch(0.3 0.03 45);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --border: oklch(0.885 0.025 75);
+    --input: oklch(0.86 0.025 75);
+    --ring: oklch(0.585 0.155 37);
+    --chart-1: oklch(0.585 0.155 37);
+    --chart-2: oklch(0.52 0.075 122);
+    --chart-3: oklch(0.83 0.135 82);
+    --chart-4: oklch(0.38 0.07 350);
+    --chart-5: oklch(0.6 0.09 230);
+    --radius: 0.75rem;
+    --sidebar: oklch(0.96 0.018 80);
+    --sidebar-foreground: oklch(0.235 0.022 45);
+    --sidebar-primary: oklch(0.585 0.155 37);
+    --sidebar-primary-foreground: oklch(0.985 0.01 85);
+    --sidebar-accent: oklch(0.92 0.03 78);
+    --sidebar-accent-foreground: oklch(0.235 0.022 45);
+    --sidebar-border: oklch(0.885 0.025 75);
+    --sidebar-ring: oklch(0.585 0.155 37);
+}
+
+.dark {
+    --background: oklch(0.19 0.015 45);
+    --foreground: oklch(0.95 0.015 80);
+    --card: oklch(0.23 0.018 45);
+    --card-foreground: oklch(0.95 0.015 80);
+    --popover: oklch(0.23 0.018 45);
+    --popover-foreground: oklch(0.95 0.015 80);
+    --primary: oklch(0.7 0.14 42);
+    --primary-foreground: oklch(0.19 0.015 45);
+    --secondary: oklch(0.28 0.02 45);
+    --secondary-foreground: oklch(0.95 0.015 80);
+    --muted: oklch(0.28 0.02 45);
+    --muted-foreground: oklch(0.75 0.025 70);
+    --accent: oklch(0.3 0.025 50);
+    --accent-foreground: oklch(0.95 0.015 80);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.32 0.02 45);
+    --input: oklch(0.34 0.02 45);
+    --ring: oklch(0.7 0.14 42);
+    --chart-1: oklch(0.7 0.14 42);
+    --chart-2: oklch(0.65 0.08 122);
+    --chart-3: oklch(0.83 0.135 82);
+    --chart-4: oklch(0.6 0.09 350);
+    --chart-5: oklch(0.65 0.09 230);
+    --sidebar: oklch(0.22 0.017 45);
+    --sidebar-foreground: oklch(0.95 0.015 80);
+    --sidebar-primary: oklch(0.7 0.14 42);
+    --sidebar-primary-foreground: oklch(0.19 0.015 45);
+    --sidebar-accent: oklch(0.28 0.02 45);
+    --sidebar-accent-foreground: oklch(0.95 0.015 80);
+    --sidebar-border: oklch(0.32 0.02 45);
+    --sidebar-ring: oklch(0.7 0.14 42);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@layer base {
+    ::selection {
+        background-color: color-mix(
+            in oklch,
+            var(--color-saffron) 55%,
+            transparent
+        );
+    }
+}
+
+@utility container-site {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+
+    @media (width >= 48rem) {
+        padding-inline: 2rem;
+    }
+}
+
+@utility text-balance-pretty {
+    text-wrap: balance;
+}
+
+@utility grain {
+    background-image: radial-gradient(
+        color-mix(in oklch, var(--color-ink) 6%, transparent) 1px,
+        transparent 1px
+    );
+    background-size: 18px 18px;
+}

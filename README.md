@@ -45,16 +45,16 @@ npm run build:ssr               # build client + SSR
 
 ## Documentation
 
-| Document | Contenu |
-|---|---|
-| [CLAUDE.md](CLAUDE.md) | Règles permanentes pour agents IA et développeurs |
+| Document                           | Contenu                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| [CLAUDE.md](CLAUDE.md)             | Règles permanentes pour agents IA et développeurs     |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture, choix techniques, journal des décisions |
-| [DATABASE.md](DATABASE.md) | Schéma, conventions, migrations |
-| [AI.md](AI.md) | Intégration IA, budgets, contrôles qualité |
-| [SEO.md](SEO.md) | URLs, métadonnées, données structurées, sitemaps |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Déploiement sur infrastructure managée |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Flux Git, commits, PR |
-| [ROADMAP.md](ROADMAP.md) | Phases et avancement |
+| [DATABASE.md](DATABASE.md)         | Schéma, conventions, migrations                       |
+| [AI.md](AI.md)                     | Intégration IA, budgets, contrôles qualité            |
+| [SEO.md](SEO.md)                   | URLs, métadonnées, données structurées, sitemaps      |
+| [DEPLOYMENT.md](DEPLOYMENT.md)     | Déploiement sur infrastructure managée                |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Flux Git, commits, PR                                 |
+| [ROADMAP.md](ROADMAP.md)           | Phases et avancement                                  |
 
 ## Licence
 

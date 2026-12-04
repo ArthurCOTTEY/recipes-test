@@ -31,20 +31,20 @@ Laravel Queues · Scheduler · Pest 4 · Larastan (niveau 7) · Pint · Vite+ (l
 
 Monolithe Laravel **modulaire par domaine**, sans microservices, sans couches d'abstraction inutiles.
 
-| Couche | Emplacement | Rôle |
-|---|---|---|
-| Modèles | `app/Models` | Eloquent, relations, casts, scopes. Pas de logique métier lourde. |
-| Enums | `app/Enums` | Statuts, rôles, unités, difficultés (clés TitleCase). |
-| Actions | `app/Actions/<Domaine>` | Une opération métier unitaire (`CreateRecipe`, `PublishRecipe`). Méthode `handle()`. |
-| Services | `app/Services/<Domaine>` | Orchestration et intégrations (ex. `Services/Ai`, `Services/Localization`). |
-| Contrôleurs | `app/Http/Controllers/{Public,Account,Admin}` | Minces : valider (FormRequest), autoriser, appeler une Action, rendre. |
-| Form Requests | `app/Http/Requests` | Toute validation d'entrée. |
-| Ressources | `app/Http/Resources` | Sérialisation des props Inertia (jamais de modèle brut côté public). |
-| Policies | `app/Policies` | Toute autorisation sur un modèle. |
-| Jobs | `app/Jobs` | Tout traitement long (IA, images, sitemap). |
-| Events / Listeners | `app/Events`, `app/Listeners` | Effets secondaires découplés (ex. `RecipePublished`). |
-| Pages React | `resources/js/pages/{public,account,admin,auth,settings}` | Composition uniquement. |
-| Composants | `resources/js/components/{ui,site,recipe,admin}` | Réutilisables, sans logique métier. |
+| Couche             | Emplacement                                               | Rôle                                                                                 |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Modèles            | `app/Models`                                              | Eloquent, relations, casts, scopes. Pas de logique métier lourde.                    |
+| Enums              | `app/Enums`                                               | Statuts, rôles, unités, difficultés (clés TitleCase).                                |
+| Actions            | `app/Actions/<Domaine>`                                   | Une opération métier unitaire (`CreateRecipe`, `PublishRecipe`). Méthode `handle()`. |
+| Services           | `app/Services/<Domaine>`                                  | Orchestration et intégrations (ex. `Services/Ai`, `Services/Localization`).          |
+| Contrôleurs        | `app/Http/Controllers/{Public,Account,Admin}`             | Minces : valider (FormRequest), autoriser, appeler une Action, rendre.               |
+| Form Requests      | `app/Http/Requests`                                       | Toute validation d'entrée.                                                           |
+| Ressources         | `app/Http/Resources`                                      | Sérialisation des props Inertia (jamais de modèle brut côté public).                 |
+| Policies           | `app/Policies`                                            | Toute autorisation sur un modèle.                                                    |
+| Jobs               | `app/Jobs`                                                | Tout traitement long (IA, images, sitemap).                                          |
+| Events / Listeners | `app/Events`, `app/Listeners`                             | Effets secondaires découplés (ex. `RecipePublished`).                                |
+| Pages React        | `resources/js/pages/{public,account,admin,auth,settings}` | Composition uniquement.                                                              |
+| Composants         | `resources/js/components/{ui,site,recipe,admin}`          | Réutilisables, sans logique métier.                                                  |
 
 Règles :
 

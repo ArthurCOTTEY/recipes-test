@@ -24,19 +24,19 @@
 
 ## 2. Choix structurants
 
-| Sujet | Décision | Justification |
-|---|---|---|
-| Application | Monolithe Laravel modulaire | Demandé ; simplicité de déploiement sur infrastructure managée (Laravel Cloud). |
-| Frontend | Starter Kit React officiel (Inertia v3, TS, Tailwind v4, shadcn/ui) | Imposé ; aucun composant du kit remplacé, seulement thématisé. |
-| SSR | Inertia SSR via `@inertiajs/vite` + `php artisan inertia:start-ssr` | SEO prioritaire ; pages publiques rendues côté serveur. |
-| Localisation | Implémentation maison légère (`config/localization.php`, middleware `SetLocale`, routes générées par langue) | Pas de dépendance tierce ; contrôle total des segments traduits, hreflang et redirections. |
-| Contenu traduit | Table principale + table `*_translations` | Une seule entité recette ; quantités/unités non traduisibles par construction. |
-| Rôles | Enum `UserRole` sur `users.role` + Gates/Policies | 4 rôles fixes suffisent ; évite un paquet de permissions et des tables supplémentaires. Évolutif vers des permissions fines si besoin. |
-| Recherche | MySQL FULLTEXT sur les traductions + filtres SQL | Aucune infrastructure supplémentaire. Migration possible vers Laravel Scout (Meilisearch) sans changer l'interface du service. |
-| IA | Interface `AiProvider` + client HTTP Laravel (pas de SDK) | Indépendance du fournisseur, testabilité via `Http::fake()`. |
-| Files d'attente | `database` en local, Redis en production | Pas de service supplémentaire en dev ; Redis en prod pour la performance. |
-| Images | Disque `public` (S3 compatible en prod), variantes WebP générées en Job | Optimisation et indépendance du stockage. |
-| Polices | Auto-hébergées au build par `laravel-vite-plugin/fonts` (sous-ensembles latin + cyrillique) | Performance, RGPD, support du russe. |
+| Sujet           | Décision                                                                                                     | Justification                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Application     | Monolithe Laravel modulaire                                                                                  | Demandé ; simplicité de déploiement sur infrastructure managée (Laravel Cloud).                                                        |
+| Frontend        | Starter Kit React officiel (Inertia v3, TS, Tailwind v4, shadcn/ui)                                          | Imposé ; aucun composant du kit remplacé, seulement thématisé.                                                                         |
+| SSR             | Inertia SSR via `@inertiajs/vite` + `php artisan inertia:start-ssr`                                          | SEO prioritaire ; pages publiques rendues côté serveur.                                                                                |
+| Localisation    | Implémentation maison légère (`config/localization.php`, middleware `SetLocale`, routes générées par langue) | Pas de dépendance tierce ; contrôle total des segments traduits, hreflang et redirections.                                             |
+| Contenu traduit | Table principale + table `*_translations`                                                                    | Une seule entité recette ; quantités/unités non traduisibles par construction.                                                         |
+| Rôles           | Enum `UserRole` sur `users.role` + Gates/Policies                                                            | 4 rôles fixes suffisent ; évite un paquet de permissions et des tables supplémentaires. Évolutif vers des permissions fines si besoin. |
+| Recherche       | MySQL FULLTEXT sur les traductions + filtres SQL                                                             | Aucune infrastructure supplémentaire. Migration possible vers Laravel Scout (Meilisearch) sans changer l'interface du service.         |
+| IA              | Interface `AiProvider` + client HTTP Laravel (pas de SDK)                                                    | Indépendance du fournisseur, testabilité via `Http::fake()`.                                                                           |
+| Files d'attente | `database` en local, Redis en production                                                                     | Pas de service supplémentaire en dev ; Redis en prod pour la performance.                                                              |
+| Images          | Disque `public` (S3 compatible en prod), variantes WebP générées en Job                                      | Optimisation et indépendance du stockage.                                                                                              |
+| Polices         | Auto-hébergées au build par `laravel-vite-plugin/fonts` (sous-ensembles latin + cyrillique)                  | Performance, RGPD, support du russe.                                                                                                   |
 
 ## 3. Arborescence cible
 
@@ -80,12 +80,12 @@ resources/js/
 
 ## 5. Rôles et autorisations
 
-| Rôle | Droits |
-|---|---|
-| `member` | Créer/éditer ses recettes (brouillon → soumission), noter, commenter, favoris, collections, suivre des membres. |
-| `moderator` | + modérer commentaires et recettes soumises, masquer des contenus. |
-| `editor` | + publier/éditer toute recette, gérer catégories/ingrédients/traductions, lancer des générations IA. |
-| `admin` | + gérer les utilisateurs et rôles, configuration IA et budgets, supervision. |
+| Rôle        | Droits                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `member`    | Créer/éditer ses recettes (brouillon → soumission), noter, commenter, favoris, collections, suivre des membres. |
+| `moderator` | + modérer commentaires et recettes soumises, masquer des contenus.                                              |
+| `editor`    | + publier/éditer toute recette, gérer catégories/ingrédients/traductions, lancer des générations IA.            |
+| `admin`     | + gérer les utilisateurs et rôles, configuration IA et budgets, supervision.                                    |
 
 Les rôles sont hiérarchiques (`UserRole::isAtLeast()`). Les Gates globales (`access-admin`, `moderate-content`,
 `manage-content`, `manage-ai`, `manage-users`) sont définies dans `AppServiceProvider` ; les règles par modèle dans les Policies.
@@ -103,22 +103,22 @@ Recette IA : GenerateRecipe ─▶ QualityGate ─┬─ OK et auto-publication 
 
 ## 7. Traitements asynchrones
 
-| File | Jobs |
-|---|---|
-| `default` | notifications, recalcul des agrégats, sitemap |
-| `ai` | génération, traduction, enrichissement, métadonnées SEO |
-| `images` | génération d'images IA, redimensionnement/WebP |
+| File      | Jobs                                                    |
+| --------- | ------------------------------------------------------- |
+| `default` | notifications, recalcul des agrégats, sitemap           |
+| `ai`      | génération, traduction, enrichissement, métadonnées SEO |
+| `images`  | génération d'images IA, redimensionnement/WebP          |
 
 Scheduler (`routes/console.php`) : production IA programmée, régénération des sitemaps, purge des générations anciennes,
 remise à zéro/contrôle des budgets.
 
 ## 8. Journal des décisions
 
-| Date | Décision |
-|---|---|
-| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur). |
-| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes). |
-| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée. |
+| Date       | Décision                                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur).                            |
+| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes).                                                                                           |
+| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée.                                              |
 | 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+. |
-| 2026-12-04 | Langue par défaut `fr`. |
-| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5). |
+| 2026-12-04 | Langue par défaut `fr`.                                                                                                                                                                  |
+| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5).                                                                                                                               |

@@ -15,49 +15,54 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 ## Schéma (cible)
 
 ### Utilisateurs
-| Table | Colonnes clés |
-|---|---|
-| `users` | id, name, username (unique), email, password, role (`member`/`moderator`/`editor`/`admin`), locale, bio, avatar_path, is_banned, 2FA (Fortify) |
-| `follows` | follower_id, followed_id, created_at — PK composite |
+
+| Table     | Colonnes clés                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`   | id, name, username (unique), email, password, role (`member`/`moderator`/`editor`/`admin`), locale, bio, avatar_path, is_banned, 2FA (Fortify) |
+| `follows` | follower_id, followed_id, created_at — PK composite                                                                                            |
 
 ### Catalogue
-| Table | Colonnes clés |
-|---|---|
-| `categories` | id, parent_id, position, image_path |
-| `category_translations` | category_id, locale, name, slug, description |
-| `tags` | id, type (`cuisine`/`diet`/`occasion`/`technique`) |
-| `tag_translations` | tag_id, locale, name, slug |
-| `ingredients` | id, default_unit |
-| `ingredient_translations` | ingredient_id, locale, name, plural_name, slug |
+
+| Table                     | Colonnes clés                                      |
+| ------------------------- | -------------------------------------------------- |
+| `categories`              | id, parent_id, position, image_path                |
+| `category_translations`   | category_id, locale, name, slug, description       |
+| `tags`                    | id, type (`cuisine`/`diet`/`occasion`/`technique`) |
+| `tag_translations`        | tag_id, locale, name, slug                         |
+| `ingredients`             | id, default_unit                                   |
+| `ingredient_translations` | ingredient_id, locale, name, plural_name, slug     |
 
 ### Recettes
-| Table | Colonnes clés |
-|---|---|
-| `recipes` | id, user_id, category_id, status, source (`human`/`ai`), original_locale, difficulty, prep_minutes, cook_minutes, rest_minutes, servings, published_at, rating_avg, ratings_count, favorites_count, comments_count, deleted_at |
-| `recipe_translations` | recipe_id, locale, title, slug, summary, intro, tips, seo_title, seo_description, origin (`human`/`ai`), reviewed_at — FULLTEXT(title, summary) |
-| `recipe_ingredients` | id, recipe_id, ingredient_id, quantity (decimal 10,3, null), unit (enum, null), position, group, is_optional |
-| `recipe_ingredient_translations` | recipe_ingredient_id, locale, note, group_label |
-| `recipe_steps` | id, recipe_id, position, duration_minutes |
-| `recipe_step_translations` | recipe_step_id, locale, instruction |
-| `recipe_images` | id, recipe_id, disk, path, width, height, is_cover, position, source (`upload`/`ai`) |
-| `recipe_image_translations` | recipe_image_id, locale, alt |
-| `recipe_tag` | recipe_id, tag_id |
-| `slug_redirects` | locale, model_type, old_slug, model_id — redirections 301 |
+
+| Table                            | Colonnes clés                                                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `recipes`                        | id, user_id, category_id, status, source (`human`/`ai`), original_locale, difficulty, prep_minutes, cook_minutes, rest_minutes, servings, published_at, rating_avg, ratings_count, favorites_count, comments_count, deleted_at |
+| `recipe_translations`            | recipe_id, locale, title, slug, summary, intro, tips, seo_title, seo_description, origin (`human`/`ai`), reviewed_at — FULLTEXT(title, summary)                                                                                |
+| `recipe_ingredients`             | id, recipe_id, ingredient_id, quantity (decimal 10,3, null), unit (enum, null), position, group, is_optional                                                                                                                   |
+| `recipe_ingredient_translations` | recipe_ingredient_id, locale, note, group_label                                                                                                                                                                                |
+| `recipe_steps`                   | id, recipe_id, position, duration_minutes                                                                                                                                                                                      |
+| `recipe_step_translations`       | recipe_step_id, locale, instruction                                                                                                                                                                                            |
+| `recipe_images`                  | id, recipe_id, disk, path, width, height, is_cover, position, source (`upload`/`ai`)                                                                                                                                           |
+| `recipe_image_translations`      | recipe_image_id, locale, alt                                                                                                                                                                                                   |
+| `recipe_tag`                     | recipe_id, tag_id                                                                                                                                                                                                              |
+| `slug_redirects`                 | locale, model_type, old_slug, model_id — redirections 301                                                                                                                                                                      |
 
 ### Communauté
-| Table | Colonnes clés |
-|---|---|
-| `ratings` | user_id, recipe_id, value (1–5) — unique(user_id, recipe_id) |
-| `comments` | id, recipe_id, user_id, parent_id, locale, body, status (`visible`/`pending`/`hidden`), deleted_at |
-| `favorites` | user_id, recipe_id — PK composite |
-| `collections` | id, user_id, name, slug, description, is_public |
-| `collection_recipe` | collection_id, recipe_id, position |
+
+| Table               | Colonnes clés                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `ratings`           | user_id, recipe_id, value (1–5) — unique(user_id, recipe_id)                                       |
+| `comments`          | id, recipe_id, user_id, parent_id, locale, body, status (`visible`/`pending`/`hidden`), deleted_at |
+| `favorites`         | user_id, recipe_id — PK composite                                                                  |
+| `collections`       | id, user_id, name, slug, description, is_public                                                    |
+| `collection_recipe` | collection_id, recipe_id, position                                                                 |
 
 ### Intelligence artificielle
-| Table | Colonnes clés |
-|---|---|
-| `ai_generations` | id, type (`recipe`/`translation`/`enrichment`/`seo`/`image`), provider, model, status, subject (morph), locale, prompt_version, input (json), output (json), input_tokens, output_tokens, images_count, cost_usd (decimal 10,6), quality_report (json), error, started_at, finished_at |
-| `ai_production_plans` | id, name, is_active, cron, recipes_per_run, locales (json), constraints (json), auto_publish |
+
+| Table                 | Colonnes clés                                                                                                                                                                                                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai_generations`      | id, type (`recipe`/`translation`/`enrichment`/`seo`/`image`), provider, model, status, subject (morph), locale, prompt_version, input (json), output (json), input_tokens, output_tokens, images_count, cost_usd (decimal 10,6), quality_report (json), error, started_at, finished_at |
+| `ai_production_plans` | id, name, is_active, cron, recipes_per_run, locales (json), constraints (json), auto_publish                                                                                                                                                                                           |
 
 ## Index
 
@@ -73,8 +78,8 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 
 ## Migrations réalisées
 
-| Migration | Phase |
-|---|---|
-| Tables du Starter Kit (users, cache, jobs, passkeys, 2FA) | 0 |
+| Migration                                                 | Phase |
+| --------------------------------------------------------- | ----- |
+| Tables du Starter Kit (users, cache, jobs, passkeys, 2FA) | 0     |
 
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

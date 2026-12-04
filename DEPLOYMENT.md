@@ -6,15 +6,15 @@
 
 Infrastructure managée officielle (compétence Boost `deploying-to-cloud`, CLI `laravel/cloud-cli`, nécessite PHP ≥ 8.4.1 en local).
 
-| Ressource | Usage |
-|---|---|
-| Application (PHP 8.3+) | Web + build Vite (`npm ci && npm run build:ssr`) |
-| Processus SSR | `php artisan inertia:start-ssr` (processus en arrière-plan / daemon) |
-| Workers | `php artisan queue:work redis --queue=default,ai,images --tries=3` |
-| Scheduler | activé (`schedule:run` chaque minute) |
-| MySQL 8 | base principale |
-| Redis (KV) | cache, files, sessions |
-| Stockage objets (S3) | images (`FILESYSTEM_DISK=s3`) |
+| Ressource              | Usage                                                                |
+| ---------------------- | -------------------------------------------------------------------- |
+| Application (PHP 8.3+) | Web + build Vite (`npm ci && npm run build:ssr`)                     |
+| Processus SSR          | `php artisan inertia:start-ssr` (processus en arrière-plan / daemon) |
+| Workers                | `php artisan queue:work redis --queue=default,ai,images --tries=3`   |
+| Scheduler              | activé (`schedule:run` chaque minute)                                |
+| MySQL 8                | base principale                                                      |
+| Redis (KV)             | cache, files, sessions                                               |
+| Stockage objets (S3)   | images (`FILESYSTEM_DISK=s3`)                                        |
 
 ## Variables d'environnement de production
 

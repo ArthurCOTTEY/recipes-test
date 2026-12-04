@@ -66,6 +66,6 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 
 ## Modifications de la roadmap
 
-| Date | Changement | Raison |
-|---|---|---|
+| Date       | Changement                                             | Raison                                                            |
+| ---------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
 | 2026-12-04 | Le composant `<Seo>` et le SSR sont avancés en Phase 1 | Toutes les pages publiques en dépendent ; le SEO est prioritaire. |

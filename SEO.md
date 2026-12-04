@@ -13,14 +13,14 @@ Le SEO est une exigence de premier rang : **aucune** fonctionnalité publique n'
 
 ## 2. URLs
 
-| Page | fr | en | es | de | ru |
-|---|---|---|---|---|---|
-| Accueil | `/fr` | `/en` | `/es` | `/de` | `/ru` |
-| Recettes | `/fr/recettes` | `/en/recipes` | `/es/recetas` | `/de/rezepte` | `/ru/recepty` |
-| Recette | `/fr/recettes/{slug}` | `/en/recipes/{slug}` | … | … | … |
-| Catégorie | `/fr/categories/{slug}` | `/en/categories/{slug}` | `/es/categorias/{slug}` | `/de/kategorien/{slug}` | `/ru/kategorii/{slug}` |
-| Recherche | `/fr/recherche` | `/en/search` | `/es/buscar` | `/de/suche` | `/ru/poisk` |
-| Profil | `/fr/chefs/{username}` | `/en/cooks/{username}` | `/es/cocineros/{username}` | `/de/koeche/{username}` | `/ru/povara/{username}` |
+| Page      | fr                      | en                      | es                         | de                      | ru                      |
+| --------- | ----------------------- | ----------------------- | -------------------------- | ----------------------- | ----------------------- |
+| Accueil   | `/fr`                   | `/en`                   | `/es`                      | `/de`                   | `/ru`                   |
+| Recettes  | `/fr/recettes`          | `/en/recipes`           | `/es/recetas`              | `/de/rezepte`           | `/ru/recepty`           |
+| Recette   | `/fr/recettes/{slug}`   | `/en/recipes/{slug}`    | …                          | …                       | …                       |
+| Catégorie | `/fr/categories/{slug}` | `/en/categories/{slug}` | `/es/categorias/{slug}`    | `/de/kategorien/{slug}` | `/ru/kategorii/{slug}`  |
+| Recherche | `/fr/recherche`         | `/en/search`            | `/es/buscar`               | `/de/suche`             | `/ru/poisk`             |
+| Profil    | `/fr/chefs/{username}`  | `/en/cooks/{username}`  | `/es/cocineros/{username}` | `/de/koeche/{username}` | `/ru/povara/{username}` |
 
 - Slugs en minuscules ASCII translittérés (le russe est translittéré).
 - Changement de slug → entrée `slug_redirects` → redirection **301**.

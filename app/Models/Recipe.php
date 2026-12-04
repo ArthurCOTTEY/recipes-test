@@ -124,7 +124,7 @@ class Recipe extends Model
      */
     public function coverImage(): HasOne
     {
-        return $this->hasOne(RecipeImage::class)->where('is_cover', true);
+        return $this->hasOne(RecipeImage::class)->where('is_cover', true)->whereNotNull('processed_at');
     }
 
     /**
@@ -178,6 +178,7 @@ class Recipe extends Model
             'translations',
             'author',
             'category.translations' => $onlyLocale,
+            'images' => fn ($images) => $images->whereNotNull('processed_at'),
             'images.translations' => $onlyLocale,
             'ingredients.translations' => $onlyLocale,
             'ingredients.ingredient.translations',

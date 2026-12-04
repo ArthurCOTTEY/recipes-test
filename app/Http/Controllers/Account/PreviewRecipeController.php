@@ -30,7 +30,8 @@ class PreviewRecipeController extends Controller
         app()->setLocale($locale);
 
         $recipe->load([
-            'translations', 'author', 'category.translations', 'images.translations',
+            'translations', 'author', 'category.translations',
+            'images' => fn ($images) => $images->whereNotNull('processed_at'), 'images.translations',
             'ingredients.translations', 'ingredients.ingredient.translations', 'steps.translations', 'tags.translations',
         ]);
 

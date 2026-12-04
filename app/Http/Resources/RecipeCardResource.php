@@ -30,6 +30,7 @@ class RecipeCardResource extends JsonResource
             'url' => app(Localizer::class)->route('recipes.show', ['slug' => $translation?->slug], absolute: false),
             'image' => $cover ? [
                 'url' => $cover->url(),
+                'srcset' => $cover->srcset(),
                 'alt' => $cover->translation($locale)->alt ?? $translation?->title,
                 'width' => $cover->width,
                 'height' => $cover->height,

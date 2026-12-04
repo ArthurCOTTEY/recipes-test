@@ -45,7 +45,7 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 | `recipe_ingredient_translations` | recipe_ingredient_id, locale, note, group_label                                                                                                                                                                                |
 | `recipe_steps`                   | id, recipe_id, position, duration_minutes                                                                                                                                                                                      |
 | `recipe_step_translations`       | recipe_step_id, locale, instruction                                                                                                                                                                                            |
-| `recipe_images`                  | id, recipe_id, disk, path, width, height, is_cover, position, source (`upload`/`ai`)                                                                                                                                           |
+| `recipe_images`                  | id, recipe_id, disk, path, width, height, variants (json), is_cover, position, source (`upload`/`ai`), processed_at                                                                                                            |
 | `recipe_image_translations`      | recipe_image_id, locale, alt                                                                                                                                                                                                   |
 | `recipe_tag`                     | recipe_id, tag_id                                                                                                                                                                                                              |
 | `slug_redirects`                 | locale, model_type, old_slug, model_id — redirections 301                                                                                                                                                                      |
@@ -87,5 +87,6 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 | `add_profile_and_role_columns_to_users_table` (username, role, locale, bio, avatar_path, banned_at)                           | 1     |
 | `create_catalog_tables` (categories, tags, ingredients + traductions)                                                         | 2     |
 | `create_recipes_tables` (recipes, recipe_translations, ingrédients, étapes, images + traductions, recipe_tag, slug_redirects) | 2     |
+| `add_processing_columns_to_recipe_images_table` (variants JSON, processed_at)                                                 | 2     |
 
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

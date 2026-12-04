@@ -53,6 +53,14 @@ export type RecipeFormData = {
     steps: RecipeFormStep[];
 };
 
+export type EditorImage = {
+    id: number;
+    url: string | null;
+    alt: string;
+    isCover: boolean;
+    processing: boolean;
+};
+
 export type EditableRecipe = {
     id: number;
     status: RecipeStatus;

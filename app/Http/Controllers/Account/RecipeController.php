@@ -73,6 +73,7 @@ class RecipeController extends Controller
                 'canSubmit' => $request->user()->can('submit', $recipe),
             ],
             'form' => $editor->form($recipe, $locale),
+            'images' => $editor->images($recipe, $locale),
             'options' => $editor->options(),
         ]);
     }

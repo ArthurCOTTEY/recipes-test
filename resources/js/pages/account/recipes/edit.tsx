@@ -3,12 +3,14 @@ import { Eye, Send } from 'lucide-react';
 
 import { RecipeStatusBadge } from '@/components/account/recipe-status-badge';
 import { RecipeEditorForm } from '@/components/recipe/recipe-editor-form';
+import { RecipePhotos } from '@/components/recipe/recipe-photos';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
 import { cn } from '@/lib/utils';
 import { create, edit, index, preview, submit } from '@/routes/account/recipes';
 import type {
     EditableRecipe,
+    EditorImage,
     RecipeEditorOptions,
     RecipeFormData,
 } from '@/types';
@@ -16,10 +18,16 @@ import type {
 type Props = {
     recipe: EditableRecipe | null;
     form: RecipeFormData;
+    images?: EditorImage[];
     options: RecipeEditorOptions;
 };
 
-export default function EditRecipe({ recipe, form, options }: Props) {
+export default function EditRecipe({
+    recipe,
+    form,
+    images = [],
+    options,
+}: Props) {
     const { t } = useTranslations();
     const title = recipe
         ? t('account.recipes.edit_title')
@@ -125,6 +133,14 @@ export default function EditRecipe({ recipe, form, options }: Props) {
                         </nav>
                     )}
                 </header>
+
+                {recipe && (
+                    <RecipePhotos
+                        recipeId={recipe.id}
+                        locale={form.locale}
+                        images={images}
+                    />
+                )}
 
                 <RecipeEditorForm
                     key={`${recipe?.id ?? 'new'}-${form.locale}`}

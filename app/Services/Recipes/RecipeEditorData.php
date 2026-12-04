@@ -7,6 +7,7 @@ use App\Enums\Unit;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
+use App\Models\RecipeImage;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeStep;
 use App\Models\Tag;
@@ -96,6 +97,23 @@ class RecipeEditorData
                 'duration_minutes' => $step->duration_minutes,
             ])->values()->all(),
         ];
+    }
+
+    /**
+     * Photos of the recipe with their alternative text in the edited locale.
+     *
+     * @return array<int, array{id: int, url: string|null, alt: string, isCover: bool, processing: bool}>
+     */
+    public function images(Recipe $recipe, string $locale): array
+    {
+        return $recipe->images()->with('translations')->get()
+            ->map(fn (RecipeImage $image): array => [
+                'id' => $image->id,
+                'url' => $image->isProcessed() ? $image->url() : null,
+                'alt' => (string) $image->translation($locale)?->alt,
+                'isCover' => $image->is_cover,
+                'processing' => ! $image->isProcessed(),
+            ])->values()->all();
     }
 
     /**

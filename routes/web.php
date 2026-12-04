@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\PreviewRecipeController;
 use App\Http\Controllers\Account\RecipeController as AccountRecipeController;
+use App\Http\Controllers\Account\RecipeImageController;
 use App\Http\Controllers\Account\SubmitRecipeController;
 use App\Http\Controllers\Admin\RecipeReviewController;
 use App\Http\Controllers\Public\CategoryController;
@@ -51,6 +52,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('recipes', [AccountRecipeController::class, 'store'])->name('recipes.store');
             Route::put('recipes/{recipe}', [AccountRecipeController::class, 'update'])->name('recipes.update');
             Route::post('recipes/{recipe}/submit', SubmitRecipeController::class)->name('recipes.submit');
+            Route::post('recipes/{recipe}/images', [RecipeImageController::class, 'store'])->name('recipes.images.store');
+        });
+        Route::scopeBindings()->group(function () {
+            Route::patch('recipes/{recipe}/images/{image}', [RecipeImageController::class, 'update'])->name('recipes.images.update');
+            Route::delete('recipes/{recipe}/images/{image}', [RecipeImageController::class, 'destroy'])->name('recipes.images.destroy');
         });
         Route::get('recipes/{recipe}/preview', PreviewRecipeController::class)->name('recipes.preview');
     });

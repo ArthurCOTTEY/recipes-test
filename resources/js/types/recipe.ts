@@ -2,6 +2,8 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export type RecipeImage = {
     url: string;
+    /** WebP variants, e.g. "…-480.webp 480w, …-960.webp 960w". */
+    srcset: string | null;
     alt: string | null;
     width: number | null;
     height: number | null;

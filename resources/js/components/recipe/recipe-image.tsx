@@ -37,6 +37,7 @@ export function RecipeImage({
         return (
             <img
                 src={image.url}
+                srcSet={image.srcset ?? undefined}
                 alt={image.alt ?? title}
                 width={image.width ?? undefined}
                 height={image.height ?? undefined}

@@ -43,8 +43,9 @@ class RecipeResource extends JsonResource
             'servings' => $recipe->servings,
             'publishedAt' => $recipe->published_at?->toIso8601String(),
             'author' => ['name' => $recipe->author->name, 'username' => $recipe->author->username],
-            'images' => $recipe->images->map(fn (RecipeImage $image): array => [
+            'images' => $recipe->images->filter(fn (RecipeImage $image): bool => $image->isProcessed())->map(fn (RecipeImage $image): array => [
                 'url' => $image->url(),
+                'srcset' => $image->srcset(),
                 'alt' => $image->translation($locale)->alt ?? $translation?->title,
                 'width' => $image->width,
                 'height' => $image->height,

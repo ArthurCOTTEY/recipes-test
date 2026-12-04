@@ -3,6 +3,7 @@
 namespace App\Services\Seo;
 
 use App\Models\Recipe;
+use App\Models\RecipeImage;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeStep;
 use App\Services\Recipes\IngredientFormatter;
@@ -22,7 +23,7 @@ class RecipeSchema
     public function graphs(Recipe $recipe, string $locale, string $url, array $breadcrumbs): array
     {
         $translation = $recipe->translation($locale);
-        $images = $recipe->images->map(fn ($image) => $image->url())->values()->all();
+        $images = $recipe->images->filter(fn (RecipeImage $image): bool => $image->isProcessed())->map(fn (RecipeImage $image): string => $image->url())->values()->all();
 
         $schema = array_filter([
             '@type' => 'Recipe',

@@ -32,9 +32,11 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Modèle de données (recettes, traductions, ingrédients, étapes, catégories, tags, images) + factories + seeders (3 recettes de démonstration en 5 langues).
 - ✅ Pages publiques : liste paginée, catégories, fiche recette (SSR, Schema.org Recipe + BreadcrumbList, hreflang par traduction existante, unités au pluriel localisé, portions ajustables).
 - ✅ Accueil éditorial alimenté par les dernières recettes publiées de la langue.
-- ⏳ Espace membre : création/modification de recette (formulaire multi-sections), soumission, brouillons.
+- ✅ Espace membre : création/modification de recette (formulaire multi-sections, une langue de rédaction à la fois, onglets de traduction), brouillons, aperçu privé `noindex`, soumission.
+- ⏳ Ajout d'ingrédients au catalogue par l'équipe éditoriale (Phase 6) ; les membres choisissent aujourd'hui dans le catalogue existant.
 - ⏳ Upload de photos (validation, ré-encodage WebP, variantes).
-- 🚧 Workflow de publication (draft → pending_review → published). Lecture des redirections 301 de slug ✅ ; écriture à la modification du titre ⏳.
+- ✅ Workflow de publication (draft → pending_review → published / rejected avec motif), file de modération, événement `RecipePublished`, redirections 301 écrites au changement de titre d'une recette publiée.
+- ⏳ Signalement des traductions à mettre à jour quand des lignes partagées (ingrédients, étapes) sont ajoutées dans une autre langue (traitement par la traduction IA, Phase 4).
 
 ## Phase 3 — Communauté
 

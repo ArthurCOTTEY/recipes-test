@@ -9,4 +9,12 @@ enum RecipeStatus: string
     case Published = 'published';
     case Rejected = 'rejected';
     case Archived = 'archived';
+
+    /**
+     * Statuses in which the author may still edit and submit the recipe.
+     */
+    public function isEditableByAuthor(): bool
+    {
+        return in_array($this, [self::Draft, self::Rejected], true);
+    }
 }

@@ -33,6 +33,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $published_at
  * @property string $rating_avg
  * @property int $ratings_count
+ * @property string|null $rejection_reason
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable([
     'category_id', 'original_locale', 'difficulty', 'prep_minutes', 'cook_minutes',

@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Account\PreviewRecipeController;
+use App\Http\Controllers\Account\RecipeController as AccountRecipeController;
+use App\Http\Controllers\Account\SubmitRecipeController;
+use App\Http\Controllers\Admin\RecipeReviewController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\RecipeController;
@@ -40,6 +44,22 @@ foreach (app(Localizer::class)->codes() as $locale) {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+
+    Route::prefix('account')->name('account.')->group(function () {
+        Route::resource('recipes', AccountRecipeController::class)->only(['index', 'create', 'edit', 'destroy']);
+        Route::middleware('throttle:recipe-writes')->group(function () {
+            Route::post('recipes', [AccountRecipeController::class, 'store'])->name('recipes.store');
+            Route::put('recipes/{recipe}', [AccountRecipeController::class, 'update'])->name('recipes.update');
+            Route::post('recipes/{recipe}/submit', SubmitRecipeController::class)->name('recipes.submit');
+        });
+        Route::get('recipes/{recipe}/preview', PreviewRecipeController::class)->name('recipes.preview');
+    });
+
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::get('recipes/review', [RecipeReviewController::class, 'index'])->name('recipes.review');
+        Route::post('recipes/{recipe}/publish', [RecipeReviewController::class, 'publish'])->name('recipes.publish');
+        Route::post('recipes/{recipe}/reject', [RecipeReviewController::class, 'reject'])->name('recipes.reject');
+    });
 });
 
 require __DIR__.'/settings.php';

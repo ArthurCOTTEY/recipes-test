@@ -52,6 +52,9 @@ class HandleInertiaRequests extends Middleware
                 ->all(),
             'auth' => [
                 'user' => $request->user(),
+                'can' => [
+                    'moderate' => (bool) $request->user()?->can('moderate-content'),
+                ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

@@ -15,15 +15,22 @@ import { Seo } from '@/components/site/seo';
 import { SiteBreadcrumbs } from '@/components/site/site-breadcrumbs';
 import { useTranslations } from '@/hooks/use-translations';
 import { formatDuration } from '@/lib/format';
-import type { Breadcrumb, RecipeDetail, SeoMeta } from '@/types';
+import type { Breadcrumb, RecipeDetail, RecipeStatus, SeoMeta } from '@/types';
 
 type Props = {
     recipe: RecipeDetail;
     breadcrumbs: Breadcrumb[];
+    /** Present when an author or moderator previews an unpublished recipe. */
+    preview?: { status: RecipeStatus };
     seo: SeoMeta;
 };
 
-export default function RecipeShow({ recipe, breadcrumbs, seo }: Props) {
+export default function RecipeShow({
+    recipe,
+    breadcrumbs,
+    seo,
+    preview,
+}: Props) {
     const { t, locale } = useTranslations();
     const cover =
         recipe.images.find((image) => image.isCover) ??
@@ -47,6 +54,17 @@ export default function RecipeShow({ recipe, breadcrumbs, seo }: Props) {
     return (
         <>
             <Seo seo={seo} />
+
+            {preview && (
+                <p
+                    role="status"
+                    className="bg-saffron/30 px-4 py-2 text-center text-sm font-medium"
+                >
+                    {t('recipe.preview_banner', {
+                        status: t(`recipe.status.${preview.status}`),
+                    })}
+                </p>
+            )}
 
             <article>
                 <div className="container-site pt-8">

@@ -41,12 +41,23 @@ export function AppSidebar() {
             href: accountRecipes(),
             icon: ChefHat,
         },
+        { title: t('favorites.title'), href: accountFavorites(), icon: Heart },
+        {
+            title: t('collections.title'),
+            href: accountCollections(),
+            icon: BookMarked,
+        },
         ...(auth.can.moderate
             ? [
                   {
                       title: t('admin.review.title'),
                       href: review(),
                       icon: ShieldCheck,
+                  },
+                  {
+                      title: t('admin.comments.title'),
+                      href: moderationComments(),
+                      icon: MessageSquareWarning,
                   },
               ]
             : []),

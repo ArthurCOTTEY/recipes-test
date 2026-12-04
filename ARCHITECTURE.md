@@ -1,0 +1,124 @@
+# Architecture
+
+## 1. Vue d'ensemble
+
+```
+                    ┌────────────────────────── Navigateur / robot ──────────────────────────┐
+                    │  HTML rendu côté serveur (SSR) puis hydratation React (Inertia v3)      │
+                    └───────────────▲───────────────────────────────────────┬─────────────────┘
+                                    │ HTML / JSON Inertia                   │ requêtes
+┌───────────────────────────────────┴───────────────────────────────────────▼────────────────┐
+│ Laravel 13 (monolithe modulaire)                                                            │
+│  Middleware : SetLocale · HandleInertiaRequests · throttle · auth · can                     │
+│  Contrôleurs minces  →  Actions (métier)  →  Modèles Eloquent                               │
+│  Policies / Gates · FormRequests · API Resources                                            │
+│  Services : Localization · Seo · Ai (Provider, Pricing, Budget, QualityGate) · Media        │
+│  Jobs (files : default, ai, images) · Events/Listeners · Scheduler                          │
+└──────┬──────────────────────┬─────────────────────────┬────────────────────────┬───────────┘
+       │                      │                         │                        │
+   MySQL 8               Redis (cache,             Stockage objets         Serveur SSR Node
+ (données, FULLTEXT)    files, sessions)          (disque public / S3)   (inertia:start-ssr)
+                                                                                 │
+                                                              API OpenAI (via backend uniquement)
+```
+
+## 2. Choix structurants
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Application | Monolithe Laravel modulaire | Demandé ; simplicité de déploiement sur infrastructure managée (Laravel Cloud). |
+| Frontend | Starter Kit React officiel (Inertia v3, TS, Tailwind v4, shadcn/ui) | Imposé ; aucun composant du kit remplacé, seulement thématisé. |
+| SSR | Inertia SSR via `@inertiajs/vite` + `php artisan inertia:start-ssr` | SEO prioritaire ; pages publiques rendues côté serveur. |
+| Localisation | Implémentation maison légère (`config/localization.php`, middleware `SetLocale`, routes générées par langue) | Pas de dépendance tierce ; contrôle total des segments traduits, hreflang et redirections. |
+| Contenu traduit | Table principale + table `*_translations` | Une seule entité recette ; quantités/unités non traduisibles par construction. |
+| Rôles | Enum `UserRole` sur `users.role` + Gates/Policies | 4 rôles fixes suffisent ; évite un paquet de permissions et des tables supplémentaires. Évolutif vers des permissions fines si besoin. |
+| Recherche | MySQL FULLTEXT sur les traductions + filtres SQL | Aucune infrastructure supplémentaire. Migration possible vers Laravel Scout (Meilisearch) sans changer l'interface du service. |
+| IA | Interface `AiProvider` + client HTTP Laravel (pas de SDK) | Indépendance du fournisseur, testabilité via `Http::fake()`. |
+| Files d'attente | `database` en local, Redis en production | Pas de service supplémentaire en dev ; Redis en prod pour la performance. |
+| Images | Disque `public` (S3 compatible en prod), variantes WebP générées en Job | Optimisation et indépendance du stockage. |
+| Polices | Auto-hébergées au build par `laravel-vite-plugin/fonts` (sous-ensembles latin + cyrillique) | Performance, RGPD, support du russe. |
+
+## 3. Arborescence cible
+
+```
+app/
+  Actions/{Recipes,Community,Ai,Users}/      opérations métier unitaires
+  Enums/                                     UserRole, RecipeStatus, Difficulty, Unit, AiGenerationStatus…
+  Events/ Listeners/
+  Http/
+    Controllers/Public/                      pages publiques localisées (SSR, SEO)
+    Controllers/Account/                     espace membre (recettes, collections, favoris)
+    Controllers/Admin/                       back-office
+    Middleware/SetLocale.php
+    Requests/ Resources/
+  Jobs/                                      GenerateRecipe, TranslateRecipe, GenerateRecipeImage, ProcessRecipeImage…
+  Models/                                    Recipe, RecipeTranslation, Ingredient, Category, Comment…
+  Models/Concerns/HasTranslations.php
+  Policies/
+  Services/
+    Ai/{Contracts,Providers,Prompts,Quality}  fournisseur IA, prompts versionnés, contrôles qualité
+    Localization/                             URLs localisées, négociation de langue
+    Seo/                                      méta, hreflang, JSON-LD, sitemap
+config/localization.php  config/ai.php
+lang/{fr,en,es,de,ru}.json                   chaînes d'interface
+resources/js/
+  components/{ui,site,recipe,admin}
+  hooks/use-translations.ts
+  layouts/site-layout.tsx                    layout public éditorial
+  pages/{public,account,admin,auth,settings}
+```
+
+## 4. Localisation et routage
+
+- `config/localization.php` : liste des langues, langue par défaut, noms natifs, segments d'URL traduits.
+- `routes/web.php` boucle sur les langues et enregistre, pour chacune, les routes publiques sous le préfixe `/{locale}`
+  avec le nom `{locale}.{route}` et les segments traduits (`recettes`, `recipes`, `recetas`, `rezepte`, `recepty`).
+- `/` redirige (302) vers la langue préférée (cookie → `Accept-Language` → défaut).
+- `SetLocale` fixe `app()->setLocale()` à partir du préfixe ; hors préfixe (compte, admin) : préférence utilisateur → cookie → navigateur.
+- `App\Services\Localization\LocalizedUrl` produit l'URL équivalente d'une page dans chaque langue (sélecteur de langue + hreflang).
+- Les chaînes d'interface (`lang/{locale}.json`) sont partagées avec React via les props Inertia et consommées par `useTranslations()`.
+
+## 5. Rôles et autorisations
+
+| Rôle | Droits |
+|---|---|
+| `member` | Créer/éditer ses recettes (brouillon → soumission), noter, commenter, favoris, collections, suivre des membres. |
+| `moderator` | + modérer commentaires et recettes soumises, masquer des contenus. |
+| `editor` | + publier/éditer toute recette, gérer catégories/ingrédients/traductions, lancer des générations IA. |
+| `admin` | + gérer les utilisateurs et rôles, configuration IA et budgets, supervision. |
+
+Les rôles sont hiérarchiques (`UserRole::isAtLeast()`). Les Gates globales (`access-admin`, `moderate-content`,
+`manage-content`, `manage-ai`, `manage-users`) sont définies dans `AppServiceProvider` ; les règles par modèle dans les Policies.
+
+## 6. Cycle de vie d'une recette
+
+```
+draft ──soumission──▶ pending_review ──validation──▶ published ──▶ archived
+  ▲                         │
+  └────────rejet────────────┘ (rejected, avec motif)
+
+Recette IA : GenerateRecipe ─▶ QualityGate ─┬─ OK et auto-publication activée ─▶ published
+                                            └─ échec / doute ─────────────────▶ pending_review
+```
+
+## 7. Traitements asynchrones
+
+| File | Jobs |
+|---|---|
+| `default` | notifications, recalcul des agrégats, sitemap |
+| `ai` | génération, traduction, enrichissement, métadonnées SEO |
+| `images` | génération d'images IA, redimensionnement/WebP |
+
+Scheduler (`routes/console.php`) : production IA programmée, régénération des sitemaps, purge des générations anciennes,
+remise à zéro/contrôle des budgets.
+
+## 8. Journal des décisions
+
+| Date | Décision |
+|---|---|
+| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur). |
+| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes). |
+| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée. |
+| 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+. |
+| 2026-12-04 | Langue par défaut `fr`. |
+| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5). |

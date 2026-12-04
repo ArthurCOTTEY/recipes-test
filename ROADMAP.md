@@ -1,0 +1,71 @@
+# Roadmap
+
+Légende : ✅ terminé · 🚧 en cours · ⏳ à faire · ⛔ bloqué
+
+Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests, PR, décisions, problèmes).
+
+## Phase 0 — Audit et initialisation
+
+- ✅ Lecture de https://laravel.com/for/agents (après ouverture de l'hôte dans la politique réseau).
+- ✅ Audit : PHP 8.3.6, Composer 2.8, Node 22 / npm 10, Redis 7 présents ; Laravel Installer et MySQL absents → installés.
+- ✅ `laravel new recipe-platform --database=mysql --react --npm --boost --pest --no-interaction` (Laravel 13.45, Inertia 3.8, Fortify 1.44, Boost 2.11, Pest 4.7).
+- ✅ Directives Boost chargées (AGENTS.md, compétences `.claude/skills`).
+- ✅ MySQL 8 configuré (bases `recipe_platform` et `recipe_platform_testing`), migrations exécutées.
+- ✅ Application démarrée (`/` et `/login` répondent 200), 42 tests du kit verts sur MySQL.
+- ⛔ `cloud skills:install` : CLI Laravel Cloud requiert PHP ≥ 8.4.1 (voir ARCHITECTURE.md §8).
+- ✅ Documentation permanente (CLAUDE.md, README, ARCHITECTURE, DATABASE, AI, SEO, DEPLOYMENT, CONTRIBUTING, ROADMAP).
+
+## Phase 1 — Fondations
+
+- ⏳ CI GitHub Actions (MySQL + Redis) : tests, Larastan, Pint, TypeScript, lint, build SSR.
+- ⏳ Localisation : `config/localization.php`, middleware `SetLocale`, routes publiques préfixées, segments traduits, négociation de langue.
+- ⏳ Chaînes d'interface `lang/{fr,en,es,de,ru}.json` + `useTranslations()` + test de complétude.
+- ⏳ Rôles (`UserRole`), Gates, champ `locale`/`username` sur `users`.
+- ⏳ Design system : palette, typographie (latin + cyrillique), layout public éditorial, en-tête, pied de page, sélecteur de langue.
+- ⏳ Inertia SSR activé et vérifié par test HTML.
+- ⏳ Composant `<Seo>` (title, description, canonical, hreflang, Open Graph).
+
+## Phase 2 — Recettes
+
+- ⏳ Modèle de données (recettes, traductions, ingrédients, étapes, catégories, tags, images) + factories + seeders.
+- ⏳ Pages publiques : accueil, liste paginée, catégorie, fiche recette (SSR, Schema.org Recipe + BreadcrumbList).
+- ⏳ Espace membre : création/modification de recette (formulaire multi-sections), soumission, brouillons.
+- ⏳ Upload de photos (validation, ré-encodage WebP, variantes).
+- ⏳ Workflow de publication (draft → pending_review → published), redirections de slug.
+
+## Phase 3 — Communauté
+
+- ⏳ Profils publics, abonnements entre membres.
+- ⏳ Notes (1–5, une par membre), commentaires (modération), favoris, collections.
+- ⏳ Modération (file d'attente, masquage, bannissement), rate limiting.
+
+## Phase 4 — Intelligence artificielle
+
+- ⏳ `AiProvider` + `OpenAiProvider` (Responses API, Structured Outputs) + `FakeAiProvider`.
+- ⏳ Historique `ai_generations`, calcul des coûts, `BudgetGuard`.
+- ⏳ Jobs : génération, traduction, enrichissement, SEO, images.
+- ⏳ QualityGate + publication automatique contrôlée.
+- ⏳ Plans de production programmés (Scheduler).
+
+## Phase 5 — SEO et recherche
+
+- ⏳ Recherche FULLTEXT multilingue + filtres (catégorie, durée, difficulté, tags) + pagination.
+- ⏳ Sitemaps par langue avec hreflang, `robots.txt`, pages d'erreur localisées.
+- ⏳ Optimisation images (srcset, WebP), performances (cache, eager loading).
+
+## Phase 6 — Administration
+
+- ⏳ Tableau de bord (statistiques contenus, communauté, IA).
+- ⏳ Gestion des utilisateurs et rôles, modération, catégories/ingrédients.
+- ⏳ Supervision IA (générations, erreurs, coûts, budgets, plans).
+
+## Phase 7 — Stabilisation
+
+- ⏳ Couverture de tests complète, audit sécurité (`/security-review`), audit performance, audit SEO (HTML brut).
+- ⏳ Documentation finale, préparation production (DEPLOYMENT.md).
+
+## Modifications de la roadmap
+
+| Date | Changement | Raison |
+|---|---|---|
+| 2026-12-04 | Le composant `<Seo>` et le SSR sont avancés en Phase 1 | Toutes les pages publiques en dépendent ; le SEO est prioritaire. |

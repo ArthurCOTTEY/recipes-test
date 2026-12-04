@@ -55,11 +55,13 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Cockpit `/admin/ai` et assistant IA dans l'éditeur de recettes.
 - ⏳ Activation en production : décision et budget à fixer par le propriétaire (clé API, plafonds, revérification des tarifs).
 
-## Phase 5 — SEO et recherche
+## Phase 5 — SEO et recherche ✅
 
-- ⏳ Recherche FULLTEXT multilingue + filtres (catégorie, durée, difficulté, tags) + pagination.
-- ⏳ Sitemaps par langue avec hreflang, `robots.txt`, pages d'erreur localisées.
-- ⏳ Optimisation images (srcset, WebP), performances (cache, eager loading).
+- ✅ Recherche FULLTEXT multilingue (titre, résumé) + correspondance par ingrédient, filtres (catégorie, thème,
+  durée, difficulté), tris (pertinence, récentes, mieux notées, plus rapides), pagination (#15).
+- ✅ Sitemaps par langue avec hreflang et images, `robots.txt` dynamique, pages d'erreur localisées rendues en SSR
+  (403/404/410/419/429/500/503), recette archivée → 410 (#16).
+- ✅ Images WebP + `srcset` (livrées en Phase 2) ; cache des sitemaps invalidé à la publication.
 
 ## Phase 6 — Administration
 

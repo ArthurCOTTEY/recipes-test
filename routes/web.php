@@ -21,6 +21,7 @@ use App\Http\Controllers\Public\CookController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\RecipeController;
 use App\Http\Controllers\Public\RedirectToPreferredLocaleController;
+use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\UpdateLocaleController;
 use App\Services\Localization\Localizer;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +53,8 @@ foreach (app(Localizer::class)->codes() as $locale) {
 
         Route::get($segment('categories'), [CategoryController::class, 'index'])->name('categories.index');
         Route::get($segment('categories').'/{slug}', [CategoryController::class, 'show'])->name('categories.show');
+
+        Route::get($segment('search'), SearchController::class)->middleware('throttle:search')->name('search');
 
         Route::get($segment('cooks').'/{username}', [CookController::class, 'show'])->name('cooks.show');
         Route::get($segment('cooks').'/{username}/'.$segment('collections').'/{slug}', [CookController::class, 'collection'])->name('cooks.collections.show');

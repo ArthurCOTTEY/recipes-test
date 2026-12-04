@@ -35,11 +35,16 @@ test('a published recipe is served in each locale with its own slug', function (
     }
 });
 
-test('unpublished recipes are not reachable', function (RecipeStatus $status) {
+test('unpublished recipes are not reachable', function (RecipeStatus $status, int $expectedStatus) {
     $recipe = Recipe::factory()->status($status)->translated(['fr'])->create();
 
-    $this->get('/fr/recettes/'.$recipe->translation('fr')->slug)->assertNotFound();
-})->with([RecipeStatus::Draft, RecipeStatus::PendingReview, RecipeStatus::Rejected, RecipeStatus::Archived]);
+    $this->get('/fr/recettes/'.$recipe->translation('fr')->slug)->assertStatus($expectedStatus);
+})->with([
+    [RecipeStatus::Draft, 404],
+    [RecipeStatus::PendingReview, 404],
+    [RecipeStatus::Rejected, 404],
+    'archived recipes are gone' => [RecipeStatus::Archived, 410],
+]);
 
 test('a recipe is not reachable through another locale prefix', function () {
     $recipe = Recipe::factory()->published()->translated(['fr'])->create();

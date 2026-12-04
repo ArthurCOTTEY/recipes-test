@@ -42,12 +42,31 @@ de recherche filtrées.
 
 ## 5. Sitemaps et robots
 
-- `/sitemap.xml` : index → `/sitemaps/{locale}.xml` (recettes publiées, catégories, pages statiques) avec `xhtml:link` hreflang.
-- Régénération planifiée + mise en cache ; invalidation à la publication.
-- `/robots.txt` dynamique : `Disallow` des zones compte/admin/recherche filtrée, lien vers le sitemap ; `Disallow: /` hors production.
+- `/sitemap.xml` : index → `/sitemaps/{locale}.xml` (accueil, liste des recettes, catégories ayant des recettes
+  publiées, recettes publiées traduites, profils de cuisiniers publiant) avec `xhtml:link` hreflang + `x-default`
+  et `image:image` pour la photo de couverture (`App\Services\Seo\SitemapBuilder`).
+- Mise en cache une heure par langue (`sitemap.{locale}`) ; le listener `ClearSitemapCache` l'invalide à chaque
+  `RecipePublished`. Les fichiers XML portent `X-Robots-Tag: noindex`. Routes dans `routes/seo.php` (hors groupe `web` :
+  pas de session ni de cookie), limitées à 120 requêtes/min.
+- `/robots.txt` dynamique (`SeoController::robots`) : en production, `Disallow` des zones compte/admin/tableau de bord/
+  paramètres/authentification et des résultats de recherche avec paramètres (`/fr/recherche?`…), lien vers le
+  sitemap ; `Disallow: /` hors production. Le fichier statique `public/robots.txt` a été supprimé.
+
+## 5 bis. Recherche
+
+- `/fr/recherche` (segment traduit par langue) : `App\Services\Search\RecipeSearch` combine FULLTEXT (mode booléen,
+  préfixes `mot*` pour les mots de 3 lettres et plus) sur titre et résumé de la traduction, une correspondance `LIKE`
+  sur tous les mots du titre (robuste aux mots courts) et une correspondance sur les ingrédients (nom ou pluriel).
+- Filtres : catégorie, thème (tag), difficulté, durée totale maximale ; tris : pertinence (score `MATCH`), récentes,
+  mieux notées, plus rapides. Les paramètres invalides sont ignorés plutôt que de produire une erreur.
+- SEO : la page sans paramètre est indexable (canonical = URL de base) ; toute page de résultats est `noindex, follow`.
+  L'accueil déclare un `WebSite` + `SearchAction` pointant vers cette page.
 
 ## 6. Erreurs et performance
 
-- 404/410/500 localisées et rendues côté serveur ; recette archivée → 410 ou 301 vers la catégorie.
+- Pages d'erreur (`public/error`) localisées et rendues côté serveur via `Inertia::handleExceptionsUsing` :
+  403/404/410/429/500/503 (5xx détaillées seulement en debug), `noindex`. La langue vient du premier segment d'URL,
+  sinon de la négociation. 419 (session expirée) → retour à la page avec un message. Recette archivée → 410 Gone ;
+  ancien slug → 301 vers le slug courant.
 - Images : WebP, `srcset`/`sizes`, `width`/`height` explicites, `loading="lazy"` hors image principale, `fetchpriority="high"` sur le visuel LCP.
 - Polices auto-hébergées préchargées ; CSS critique via Vite.

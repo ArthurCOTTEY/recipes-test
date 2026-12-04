@@ -34,6 +34,14 @@ class HomeController extends Controller
                     'name' => $siteName,
                     'url' => $localizer->route('home'),
                     'inLanguage' => $localizer->current(),
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => [
+                            '@type' => 'EntryPoint',
+                            'urlTemplate' => $localizer->route('search').'?q={search_term_string}',
+                        ],
+                        'query-input' => 'required name=search_term_string',
+                    ],
                 ]],
             )->withoutSiteName(),
         ]);

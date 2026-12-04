@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\RecipeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecipeCardResource;
 use App\Http\Resources\RecipeResource;
@@ -60,7 +61,16 @@ class RecipeController extends Controller
         $recipe = Recipe::query()
             ->published()
             ->withPageRelations($locale)
-            ->findOrFail($translation->recipe_id);
+            ->find($translation->recipe_id);
+
+        if ($recipe === null) {
+            $isArchived = Recipe::query()
+                ->whereKey($translation->recipe_id)
+                ->where('status', RecipeStatus::Archived)
+                ->exists();
+
+            abort($isArchived ? 410 : 404);
+        }
 
         $urls = $recipe->translations
             ->mapWithKeys(fn (RecipeTranslation $item): array => [

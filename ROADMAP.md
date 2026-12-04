@@ -45,13 +45,15 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Modération des commentaires (masquer / rétablir), comptes bannis bloqués, rate limiting (`community`, `comments`).
 - ⏳ Bannissement depuis le back-office (Phase 6).
 
-## Phase 4 — Intelligence artificielle
+## Phase 4 — Intelligence artificielle ✅
 
-- ⏳ `AiProvider` + `OpenAiProvider` (Responses API, Structured Outputs) + `FakeAiProvider`.
-- ⏳ Historique `ai_generations`, calcul des coûts, `BudgetGuard`.
-- ⏳ Jobs : génération, traduction, enrichissement, SEO, images.
-- ⏳ QualityGate + publication automatique contrôlée.
-- ⏳ Plans de production programmés (Scheduler).
+- ✅ `AiProvider` + `OpenAiProvider` (Responses API, Structured Outputs strict) + `FakeAiProvider`.
+- ✅ Historique `ai_generations`, calcul des coûts, `BudgetGuard` avec réservation sous verrou.
+- ✅ Jobs : génération, traduction, enrichissement, SEO, images.
+- ✅ QualityGate + publication automatique contrôlée.
+- ✅ Plans de production programmés (`ai:run-plans`, Scheduler).
+- ✅ Cockpit `/admin/ai` et assistant IA dans l'éditeur de recettes.
+- ⏳ Activation en production : décision et budget à fixer par le propriétaire (clé API, plafonds, revérification des tarifs).
 
 ## Phase 5 — SEO et recherche
 

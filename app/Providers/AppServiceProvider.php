@@ -3,12 +3,17 @@
 namespace App\Providers;
 
 use App\Enums\UserRole;
+use App\Models\Recipe;
 use App\Models\User;
+use App\Services\Ai\Contracts\AiProvider;
+use App\Services\Ai\Providers\FakeAiProvider;
+use App\Services\Ai\Providers\OpenAiProvider;
 use App\Services\Localization\LocalizedAlternates;
 use App\Services\Localization\Localizer;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +31,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Localizer::class);
         $this->app->scoped(LocalizedAlternates::class);
+        $this->app->bind(AiProvider::class, function (): AiProvider {
+            if (config('ai.provider') !== 'openai') {
+                return new FakeAiProvider;
+            }
+
+            /** @var array{api_key: string|null, base_url: string, text_model: string, image_model: string, timeout: int, image_quality: string} $openAi */
+            $openAi = config('ai.openai');
+
+            return new OpenAiProvider($openAi, (float) config('ai.budget.daily_usd'), (float) config('ai.budget.monthly_usd'));
+        });
     }
 
     /**
@@ -61,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
 
         Model::preventLazyLoading(! app()->isProduction());
 
+        Relation::morphMap(['recipe' => Recipe::class]);
+
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
@@ -84,5 +101,6 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('community', fn (Request $request): Limit => Limit::perMinute(60)->by((string) ($request->user()->id ?? $request->ip())));
         RateLimiter::for('comments', fn (Request $request): Limit => Limit::perMinute(5)->by((string) ($request->user()->id ?? $request->ip())));
         RateLimiter::for('recipe-writes', fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
+        RateLimiter::for('ai', fn (Request $request): Limit => Limit::perMinute(10)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

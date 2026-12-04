@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslations } from '@/hooks/use-translations';
+import { selectClassName } from '@/lib/form-styles';
 import { cn } from '@/lib/utils';
 import { store, update } from '@/routes/account/recipes';
 import type {
@@ -18,9 +19,6 @@ import type {
     RecipeFormIngredient,
     RecipeFormStep,
 } from '@/types';
-
-const selectClassName =
-    'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm';
 
 type Props = {
     recipeId: number | null;

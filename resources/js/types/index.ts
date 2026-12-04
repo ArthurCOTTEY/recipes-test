@@ -1,3 +1,4 @@
+export type * from './ai';
 export type * from './auth';
 export type * from './community';
 export type * from './i18n';

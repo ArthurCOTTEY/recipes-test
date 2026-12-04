@@ -2,6 +2,7 @@ import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import { Eye, Send } from 'lucide-react';
 
 import { RecipeStatusBadge } from '@/components/account/recipe-status-badge';
+import { RecipeAiPanel } from '@/components/recipe/recipe-ai-panel';
 import { RecipeEditorForm } from '@/components/recipe/recipe-editor-form';
 import { RecipePhotos } from '@/components/recipe/recipe-photos';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { create, edit, index, preview, submit } from '@/routes/account/recipes';
 import type {
     EditableRecipe,
     EditorImage,
+    RecipeAiState,
     RecipeEditorOptions,
     RecipeFormData,
 } from '@/types';
@@ -20,6 +22,8 @@ type Props = {
     form: RecipeFormData;
     images?: EditorImage[];
     options: RecipeEditorOptions;
+    ai?: RecipeAiState | null;
+    errors?: Record<string, string>;
 };
 
 export default function EditRecipe({
@@ -27,8 +31,14 @@ export default function EditRecipe({
     form,
     images = [],
     options,
+    ai = null,
+    errors = {},
 }: Props) {
     const { t } = useTranslations();
+    // Remount the form once an AI job has changed the stored texts.
+    const latestAiChange =
+        ai?.generations.find((generation) => generation.status === 'succeeded')
+            ?.id ?? 0;
     const title = recipe
         ? t('account.recipes.edit_title')
         : t('account.recipes.new');
@@ -134,6 +144,17 @@ export default function EditRecipe({
                     )}
                 </header>
 
+                {recipe && ai && (
+                    <RecipeAiPanel
+                        recipeId={recipe.id}
+                        locale={form.locale}
+                        originalLocale={recipe.originalLocale}
+                        translatedLocales={recipe.translatedLocales}
+                        ai={ai}
+                        error={errors.locale ?? errors.action}
+                    />
+                )}
+
                 {recipe && (
                     <RecipePhotos
                         recipeId={recipe.id}
@@ -143,7 +164,7 @@ export default function EditRecipe({
                 )}
 
                 <RecipeEditorForm
-                    key={`${recipe?.id ?? 'new'}-${form.locale}`}
+                    key={`${recipe?.id ?? 'new'}-${form.locale}-${latestAiChange}`}
                     recipeId={recipe?.id ?? null}
                     initial={form}
                     options={options}

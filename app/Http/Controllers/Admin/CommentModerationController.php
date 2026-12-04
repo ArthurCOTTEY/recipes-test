@@ -10,6 +10,7 @@ use App\Models\RecipeTranslation;
 use App\Services\Localization\Localizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -36,7 +37,7 @@ class CommentModerationController extends Controller
 
         return Inertia::render('admin/comments/index', [
             'filter' => $status?->value,
-            'comments' => $comments->through(function (Comment $comment) use ($localizer): array {
+            'comments' => JsonResource::collection($comments->through(function (Comment $comment) use ($localizer): array {
                 /** @var RecipeTranslation|null $translation */
                 $translation = $comment->recipe->translation($comment->locale)
                     ?? $comment->recipe->translation($comment->recipe->original_locale);
@@ -55,7 +56,7 @@ class CommentModerationController extends Controller
                             : null,
                     ],
                 ];
-            }),
+            })),
         ]);
     }
 

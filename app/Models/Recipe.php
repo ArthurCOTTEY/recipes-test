@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -171,6 +172,14 @@ class Recipe extends Model
         $query->where('status', RecipeStatus::Published)
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
+    }
+
+    /**
+     * @return MorphMany<AiGeneration, $this>
+     */
+    public function aiGenerations(): MorphMany
+    {
+        return $this->morphMany(AiGeneration::class, 'subject');
     }
 
     /**

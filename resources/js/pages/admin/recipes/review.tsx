@@ -2,6 +2,7 @@ import { Head, router, setLayoutProps } from '@inertiajs/react';
 import { Check, Eye, X } from 'lucide-react';
 import { useState } from 'react';
 
+import { AiQualityReport } from '@/components/admin/ai-quality-report';
 import InputError from '@/components/input-error';
 import { PaginationNav } from '@/components/site/pagination-nav';
 import { Badge } from '@/components/ui/badge';
@@ -121,6 +122,10 @@ export default function RecipeReview({
                                         </Button>
                                     </div>
                                 </div>
+
+                                {recipe.quality && (
+                                    <AiQualityReport report={recipe.quality} />
+                                )}
 
                                 {rejecting === recipe.id && (
                                     <form

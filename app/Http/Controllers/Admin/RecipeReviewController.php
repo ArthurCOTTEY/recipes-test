@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Recipes\PublishRecipe;
 use App\Actions\Recipes\RejectRecipe;
+use App\Enums\AiGenerationType;
 use App\Enums\RecipeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RejectRecipeRequest;
@@ -25,7 +26,11 @@ class RecipeReviewController extends Controller
 
         $recipes = Recipe::query()
             ->where('status', RecipeStatus::PendingReview)
-            ->with(['translations', 'author'])
+            ->with([
+                'translations',
+                'author',
+                'aiGenerations' => fn ($query) => $query->where('type', AiGenerationType::Recipe),
+            ])
             ->oldest('updated_at')
             ->paginate(20);
 

@@ -6,11 +6,14 @@ use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\FavoriteController;
 use App\Http\Controllers\Account\FollowController;
 use App\Http\Controllers\Account\PreviewRecipeController;
+use App\Http\Controllers\Account\RecipeAiController;
 use App\Http\Controllers\Account\RecipeCommentController;
 use App\Http\Controllers\Account\RecipeController as AccountRecipeController;
 use App\Http\Controllers\Account\RecipeImageController;
 use App\Http\Controllers\Account\RecipeRatingController;
 use App\Http\Controllers\Account\SubmitRecipeController;
+use App\Http\Controllers\Admin\AiController;
+use App\Http\Controllers\Admin\AiProductionPlanController;
 use App\Http\Controllers\Admin\CommentModerationController;
 use App\Http\Controllers\Admin\RecipeReviewController;
 use App\Http\Controllers\Public\CategoryController;
@@ -71,6 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('recipes/{recipe}/images/{image}', [RecipeImageController::class, 'destroy'])->name('recipes.images.destroy');
         });
         Route::get('recipes/{recipe}/preview', PreviewRecipeController::class)->name('recipes.preview');
+        Route::post('recipes/{recipe}/ai', [RecipeAiController::class, 'store'])->middleware('throttle:ai')->name('recipes.ai.store');
 
         Route::get('favorites', [FavoriteController::class, 'index'])->name('favorites.index');
         Route::resource('collections', CollectionController::class)->only(['index', 'show', 'destroy']);
@@ -100,6 +104,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('recipes/{recipe}/reject', [RecipeReviewController::class, 'reject'])->name('recipes.reject');
         Route::get('comments', [CommentModerationController::class, 'index'])->name('comments.index');
         Route::patch('comments/{comment}', [CommentModerationController::class, 'update'])->name('comments.update');
+
+        Route::get('ai', [AiController::class, 'index'])->name('ai.index');
+        Route::middleware('throttle:ai')->group(function () {
+            Route::post('ai/recipes', [AiController::class, 'store'])->name('ai.recipes.store');
+            Route::post('ai/plans', [AiProductionPlanController::class, 'store'])->name('ai.plans.store');
+            Route::put('ai/plans/{plan}', [AiProductionPlanController::class, 'update'])->name('ai.plans.update');
+            Route::delete('ai/plans/{plan}', [AiProductionPlanController::class, 'destroy'])->name('ai.plans.destroy');
+        });
     });
 });
 

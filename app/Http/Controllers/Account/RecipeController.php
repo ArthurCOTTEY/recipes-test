@@ -75,6 +75,7 @@ class RecipeController extends Controller
             'form' => $editor->form($recipe, $locale),
             'images' => $editor->images($recipe, $locale),
             'options' => $editor->options(),
+            'ai' => $request->user()->can('manage-ai') ? $editor->ai($recipe) : null,
         ]);
     }
 

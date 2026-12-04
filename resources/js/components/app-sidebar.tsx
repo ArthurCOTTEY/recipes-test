@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     MessageSquareWarning,
     ShieldCheck,
+    Sparkles,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -26,6 +27,7 @@ import { dashboard } from '@/routes';
 import { index as accountRecipes } from '@/routes/account/recipes';
 import { index as accountCollections } from '@/routes/account/collections';
 import { index as accountFavorites } from '@/routes/account/favorites';
+import { index as aiIndex } from '@/routes/admin/ai';
 import { index as moderationComments } from '@/routes/admin/comments';
 import { review } from '@/routes/admin/recipes';
 import type { NavItem } from '@/types';
@@ -60,6 +62,9 @@ export function AppSidebar() {
                       icon: MessageSquareWarning,
                   },
               ]
+            : []),
+        ...(auth.can.manageAi
+            ? [{ title: t('ai.title'), href: aiIndex(), icon: Sparkles }]
             : []),
     ];
 

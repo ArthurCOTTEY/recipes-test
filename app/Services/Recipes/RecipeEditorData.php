@@ -4,6 +4,7 @@ namespace App\Services\Recipes;
 
 use App\Enums\Difficulty;
 use App\Enums\Unit;
+use App\Models\AiGeneration;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\Recipe;
@@ -11,6 +12,7 @@ use App\Models\RecipeImage;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeStep;
 use App\Models\Tag;
+use App\Services\Ai\Contracts\AiProvider;
 use App\Services\Localization\Localizer;
 
 /**
@@ -138,6 +140,32 @@ class RecipeEditorData
             'tags' => [],
             'ingredients' => [],
             'steps' => [],
+        ];
+    }
+
+    /**
+     * AI assistance state of the recipe (editors only).
+     *
+     * @return array{unavailableReason: string|null, generations: list<array{id: int, type: string, status: string, locale: string|null, error: string|null, createdAt: string|null}>}
+     */
+    public function ai(Recipe $recipe): array
+    {
+        return [
+            'unavailableReason' => app(AiProvider::class)->unavailableReason(),
+            'generations' => array_values(AiGeneration::query()
+                ->whereMorphedTo('subject', $recipe)
+                ->latest('id')
+                ->limit(8)
+                ->get()
+                ->map(fn (AiGeneration $generation): array => [
+                    'id' => $generation->id,
+                    'type' => $generation->type->value,
+                    'status' => $generation->status->value,
+                    'locale' => $generation->locale,
+                    'error' => $generation->error,
+                    'createdAt' => $generation->created_at?->toIso8601String(),
+                ])
+                ->all()),
         ];
     }
 }

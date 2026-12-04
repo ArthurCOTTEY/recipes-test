@@ -65,10 +65,10 @@ Compteurs dénormalisés sur `recipes` (`rating_avg`, `ratings_count`, `favorite
 
 ### Intelligence artificielle
 
-| Table                 | Colonnes clés                                                                                                                                                                                                                                                                          |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ai_generations`      | id, type (`recipe`/`translation`/`enrichment`/`seo`/`image`), provider, model, status, subject (morph), locale, prompt_version, input (json), output (json), input_tokens, output_tokens, images_count, cost_usd (decimal 10,6), quality_report (json), error, started_at, finished_at |
-| `ai_production_plans` | id, name, is_active, cron, recipes_per_run, locales (json), constraints (json), auto_publish                                                                                                                                                                                           |
+| Table                 | Colonnes clés                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai_generations`      | id, type (`recipe`/`translation`/`enrichment`/`seo`/`image`), status, provider, model, subject (morph, `recipe`), requested_by, production_plan_id, locale, prompt_version, input (json), output (json), input_tokens, output_tokens, images_count, cost_usd (decimal 10,6), quality_report (json), error, started_at, finished_at |
+| `ai_production_plans` | id, name, is_active, recipes_per_run, source_locale, locales (json), themes (json), auto_publish, with_image, runs_count, last_run_at                                                                                                                                                                                              |
 
 ## Index
 
@@ -92,5 +92,6 @@ Compteurs dénormalisés sur `recipes` (`rating_avg`, `ratings_count`, `favorite
 | `create_recipes_tables` (recipes, recipe_translations, ingrédients, étapes, images + traductions, recipe_tag, slug_redirects) | 2     |
 | `add_processing_columns_to_recipe_images_table` (variants JSON, processed_at)                                                 | 2     |
 | `create_community_tables` (ratings, comments, favorites, collections, collection_recipe, follows)                             | 3     |
+| `create_ai_tables` (ai_production_plans, ai_generations)                                                                      | 4     |
 
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

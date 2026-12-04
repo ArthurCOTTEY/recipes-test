@@ -1,3 +1,5 @@
+import type { AiQualityReport } from './ai';
+
 import type { Difficulty } from './recipe';
 
 export type RecipeStatus =
@@ -90,4 +92,5 @@ export type ReviewRecipeRow = {
     originalLocale: string;
     submittedAt: string | null;
     previewUrl: string;
+    quality: AiQualityReport | null;
 };

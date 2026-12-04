@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
+import { useTranslations } from '@/hooks/use-translations';
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -12,14 +13,16 @@ export type Props = {
 };
 
 const EmptyState = () => {
+    const { t } = useTranslations();
+
     return (
         <div className="p-8 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                 <KeyRound className="h-7 w-7 text-muted-foreground" />
             </div>
-            <p className="font-medium">No passkeys yet</p>
+            <p className="font-medium">{t('kit.passkeys.empty')}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-                Add a passkey to sign in without a password
+                {t('kit.passkeys.empty_hint')}
             </p>
         </div>
     );
@@ -27,6 +30,7 @@ const EmptyState = () => {
 
 export default function ManagePasskeys(props: Props) {
     const passkeys = props.passkeys ?? [];
+    const { t } = useTranslations();
 
     const handleDelete = (id: number, onError: () => void) => {
         router.delete(destroy.url(id), {
@@ -47,8 +51,8 @@ export default function ManagePasskeys(props: Props) {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Passkeys"
-                description="Manage your passkeys for passwordless sign-in"
+                title={t('kit.passkeys.title')}
+                description={t('kit.passkeys.description')}
             />
 
             <div className="overflow-hidden rounded-lg border border-border">

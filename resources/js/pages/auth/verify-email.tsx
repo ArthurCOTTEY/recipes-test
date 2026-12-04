@@ -5,16 +5,18 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
+import { useTranslations } from '@/hooks/use-translations';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useTranslations();
+
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('kit.verify.title')} />
 
             {status === 'verification-link-sent' && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                    {t('kit.verify.sent')}
                 </div>
             )}
 
@@ -23,14 +25,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            {t('kit.verify.resend')}
                         </Button>
 
                         <TextLink
                             href={logout()}
                             className="mx-auto block text-sm"
                         >
-                            Log out
+                            {t('kit.logout')}
                         </TextLink>
                     </>
                 )}
@@ -40,7 +42,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Email verification',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+    title: 'kit.verify.title',
+    description: 'kit.verify.description',
 };

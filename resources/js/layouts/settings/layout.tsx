@@ -9,20 +9,21 @@ import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
+import { useTranslations } from '@/hooks/use-translations';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'kit.profile.heading',
         href: edit(),
         icon: null,
     },
     {
-        title: 'Security',
+        title: 'kit.security.heading',
         href: editSecurity(),
         icon: null,
     },
     {
-        title: 'Appearance',
+        title: 'kit.appearance.heading',
         href: editAppearance(),
         icon: null,
     },
@@ -30,19 +31,20 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { t } = useTranslations();
 
     return (
         <div className="px-4 py-6">
             <Heading
-                title="Settings"
-                description="Manage your profile and account settings"
+                title={t('kit.settings.title')}
+                description={t('kit.settings.description')}
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">
                     <nav
                         className="flex flex-col space-y-1 space-x-0"
-                        aria-label="Settings"
+                        aria-label={t('kit.settings.title')}
                     >
                         {sidebarNavItems.map((item, index) => (
                             <Button
@@ -58,7 +60,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                     {item.icon && (
                                         <item.icon className="h-4 w-4" />
                                     )}
-                                    {item.title}
+                                    {t(item.title)}
                                 </Link>
                             </Button>
                         ))}

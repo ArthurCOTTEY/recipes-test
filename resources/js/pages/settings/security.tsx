@@ -11,6 +11,7 @@ import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys'
 import ManagePasskeys from '@/components/manage-passkeys';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
+import { useTranslations } from '@/hooks/use-translations';
 
 // oxfmt-ignore
 type Props = {
@@ -21,18 +22,19 @@ type Props = {
 export default function Security(props: Props) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+    const { t } = useTranslations();
 
     return (
         <>
-            <Head title="Security settings" />
+            <Head title={t('kit.security.title')} />
 
-            <h1 className="sr-only">Security settings</h1>
+            <h1 className="sr-only">{t('kit.security.title')}</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
+                    title={t('kit.security.password_title')}
+                    description={t('kit.security.password_description')}
                 />
 
                 <Form
@@ -61,7 +63,7 @@ export default function Security(props: Props) {
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="current_password">
-                                    Current password
+                                    {t('kit.security.current_password')}
                                 </Label>
 
                                 <PasswordInput
@@ -70,14 +72,18 @@ export default function Security(props: Props) {
                                     name="current_password"
                                     className="mt-1 block w-full"
                                     autoComplete="current-password"
-                                    placeholder="Current password"
+                                    placeholder={t(
+                                        'kit.security.current_password',
+                                    )}
                                 />
 
                                 <InputError message={errors.current_password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
+                                <Label htmlFor="password">
+                                    {t('kit.security.new_password')}
+                                </Label>
 
                                 <PasswordInput
                                     id="password"
@@ -85,7 +91,7 @@ export default function Security(props: Props) {
                                     name="password"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder="New password"
+                                    placeholder={t('kit.security.new_password')}
                                     passwordrules={props.passwordRules}
                                 />
 
@@ -94,7 +100,7 @@ export default function Security(props: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirm password
+                                    {t('kit.password_confirmation')}
                                 </Label>
 
                                 <PasswordInput
@@ -102,7 +108,7 @@ export default function Security(props: Props) {
                                     name="password_confirmation"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder="Confirm password"
+                                    placeholder={t('kit.password_confirmation')}
                                     passwordrules={props.passwordRules}
                                 />
 
@@ -116,7 +122,7 @@ export default function Security(props: Props) {
                                     disabled={processing}
                                     data-test="update-password-button"
                                 >
-                                    Save
+                                    {t('kit.save')}
                                 </Button>
                             </div>
                         </>
@@ -141,7 +147,7 @@ export default function Security(props: Props) {
 Security.layout = {
     breadcrumbs: [
         {
-            title: 'Security settings',
+            title: 'kit.security.title',
             href: edit(),
         },
     ],

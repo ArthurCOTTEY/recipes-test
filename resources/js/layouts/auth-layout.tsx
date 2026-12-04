@@ -1,4 +1,5 @@
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
+import { useTranslations } from '@/hooks/use-translations';
 
 export default function AuthLayout({
     title = '',
@@ -9,8 +10,10 @@ export default function AuthLayout({
     description?: string;
     children: React.ReactNode;
 }) {
+    const { t } = useTranslations();
+
     return (
-        <AuthLayoutTemplate title={title} description={description}>
+        <AuthLayoutTemplate title={t(title)} description={t(description)}>
             {children}
         </AuthLayoutTemplate>
     );

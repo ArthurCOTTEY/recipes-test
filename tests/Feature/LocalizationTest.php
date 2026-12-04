@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\Localization\Localizer;
 
 test('the root url redirects to the browser preferred language', function () {
     $this->get('/', ['Accept-Language' => 'de-DE,de;q=0.9,en;q=0.5'])
@@ -76,4 +77,30 @@ test('non localized pages use the preferred language of the user', function () {
 test('changing the language rejects unsupported languages', function () {
     $this->put(route('locale.update'), ['locale' => 'it'])
         ->assertSessionHasErrors('locale');
+});
+
+test('authentication and validation messages follow the visitor language', function (string $language, string $failed, string $required) {
+    $this->withHeader('Accept-Language', $language)
+        ->post(route('login.store'), ['email' => 'nobody@example.test', 'password' => 'wrong-password'])
+        ->assertSessionHasErrors(['email' => $failed]);
+
+    $this->withHeader('Accept-Language', $language)
+        ->post(route('register.store'), [])
+        ->assertSessionHasErrors(['name' => $required]);
+})->with([
+    ['de', 'Diese Zugangsdaten stimmen nicht mit unseren Daten überein.', 'Das Feld Name ist erforderlich.'],
+    ['ru', 'Неверный e-mail или пароль.', 'Поле «имя» обязательно.'],
+    ['en', 'These credentials do not match our records.', 'The name field is required.'],
+]);
+
+test('every locale ships the server-side message files', function () {
+    foreach (app(Localizer::class)->codes() as $locale) {
+        if ($locale === 'en') {
+            continue;
+        }
+
+        foreach (['validation', 'auth', 'passwords'] as $group) {
+            expect(lang_path("{$locale}/{$group}.php"))->toBeFile();
+        }
+    }
 });

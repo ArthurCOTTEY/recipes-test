@@ -121,6 +121,51 @@ class AiRecipeAssistant
     }
 
     /**
+     * Start a fresh generation equivalent to a failed or skipped one.
+     * Returns null when the generation cannot be retried (still running,
+     * succeeded, or its recipe no longer exists).
+     */
+    public function retry(AiGeneration $generation, ?User $requester = null): ?AiGeneration
+    {
+        if (! $generation->status->isRetryable()) {
+            return null;
+        }
+
+        if ($generation->type === AiGenerationType::Recipe) {
+            /** @var array{theme?: string, locale?: string, locales?: list<string>, image?: bool, auto_publish?: bool} $input */
+            $input = $generation->input ?? [];
+            $locale = $input['locale'] ?? $generation->locale;
+
+            if (! isset($input['theme']) || $locale === null) {
+                return null;
+            }
+
+            return $this->generateRecipe(
+                theme: $input['theme'],
+                locale: $locale,
+                locales: $input['locales'] ?? [],
+                withImage: $input['image'] ?? false,
+                autoPublish: $input['auto_publish'] ?? false,
+                requester: $requester,
+                plan: $generation->productionPlan,
+            );
+        }
+
+        $recipe = $generation->subject;
+
+        if (! $recipe instanceof Recipe) {
+            return null;
+        }
+
+        return match ($generation->type) {
+            AiGenerationType::Translation => $generation->locale ? $this->translate($recipe, $generation->locale, $requester) : null,
+            AiGenerationType::Seo => $generation->locale ? $this->seo($recipe, $generation->locale, $requester) : null,
+            AiGenerationType::Enrichment => $generation->locale ? $this->enrich($recipe, $generation->locale, $requester) : null,
+            AiGenerationType::Image => $this->image($recipe, $requester),
+        };
+    }
+
+    /**
      * @param  array<string, mixed>  $input
      */
     private function record(

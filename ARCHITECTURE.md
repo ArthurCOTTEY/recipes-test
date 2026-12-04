@@ -84,9 +84,13 @@ resources/js/
 | Rôle        | Droits                                                                                                          |
 | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | `member`    | Créer/éditer ses recettes (brouillon → soumission), noter, commenter, favoris, collections, suivre des membres. |
-| `moderator` | + modérer commentaires et recettes soumises, masquer des contenus.                                              |
+| `moderator` | + modérer commentaires et recettes soumises, masquer des contenus, bannir les membres de rang inférieur.        |
 | `editor`    | + publier/éditer toute recette, gérer catégories/ingrédients/traductions, lancer des générations IA.            |
 | `admin`     | + gérer les utilisateurs et rôles, configuration IA et budgets, supervision.                                    |
+
+Un compte banni (`users.banned_at`) garde l'accès en lecture mais ne peut plus publier, noter, commenter ni accéder au
+back-office ; ses contenus restent en place (la modération les masque au besoin). `UserPolicy` interdit d'agir sur son
+propre compte et de bannir un rang égal ou supérieur ; chaque changement de rôle ou de bannissement est journalisé.
 
 Les rôles sont hiérarchiques (`UserRole::isAtLeast()`). Les Gates globales (`access-admin`, `moderate-content`,
 `manage-content`, `manage-ai`, `manage-users`) sont définies dans `AppServiceProvider` ; les règles par modèle dans les Policies.

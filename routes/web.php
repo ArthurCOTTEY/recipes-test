@@ -13,9 +13,14 @@ use App\Http\Controllers\Account\RecipeImageController;
 use App\Http\Controllers\Account\RecipeRatingController;
 use App\Http\Controllers\Account\SubmitRecipeController;
 use App\Http\Controllers\Admin\AiController;
+use App\Http\Controllers\Admin\AiGenerationRetryController;
 use App\Http\Controllers\Admin\AiProductionPlanController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CommentModerationController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\RecipeReviewController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\CookController;
 use App\Http\Controllers\Public\HomeController;
@@ -102,6 +107,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+
+        Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::get('ingredients', [IngredientController::class, 'index'])->name('ingredients.index');
+        Route::post('ingredients', [IngredientController::class, 'store'])->name('ingredients.store');
+        Route::put('ingredients/{ingredient}', [IngredientController::class, 'update'])->name('ingredients.update');
+        Route::delete('ingredients/{ingredient}', [IngredientController::class, 'destroy'])->name('ingredients.destroy');
+
         Route::get('recipes/review', [RecipeReviewController::class, 'index'])->name('recipes.review');
         Route::post('recipes/{recipe}/publish', [RecipeReviewController::class, 'publish'])->name('recipes.publish');
         Route::post('recipes/{recipe}/reject', [RecipeReviewController::class, 'reject'])->name('recipes.reject');
@@ -114,6 +134,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('ai/plans', [AiProductionPlanController::class, 'store'])->name('ai.plans.store');
             Route::put('ai/plans/{plan}', [AiProductionPlanController::class, 'update'])->name('ai.plans.update');
             Route::delete('ai/plans/{plan}', [AiProductionPlanController::class, 'destroy'])->name('ai.plans.destroy');
+            Route::post('ai/generations/{generation}/retry', AiGenerationRetryController::class)->name('ai.generations.retry');
         });
     });
 });

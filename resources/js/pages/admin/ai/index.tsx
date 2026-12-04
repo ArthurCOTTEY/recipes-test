@@ -6,7 +6,14 @@ import {
     useForm,
     usePoll,
 } from '@inertiajs/react';
-import { Pencil, Plus, Sparkles, Trash2, TriangleAlert } from 'lucide-react';
+import {
+    Pencil,
+    Plus,
+    RotateCcw,
+    Sparkles,
+    Trash2,
+    TriangleAlert,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -24,10 +31,12 @@ import { useTranslations } from '@/hooks/use-translations';
 import { selectClassName } from '@/lib/form-styles';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/admin/ai';
+import { retry } from '@/routes/admin/ai/generations';
 import { destroy as destroyPlan } from '@/routes/admin/ai/plans';
 import { store as generate } from '@/routes/admin/ai/recipes';
 import type {
     AiBudget,
+    AiCosts,
     AiGenerationRow,
     AiGenerationStatus,
     AiProductionPlanRow,
@@ -39,6 +48,7 @@ import type {
 type Props = {
     provider: AiProviderState;
     budget: AiBudget;
+    costs: AiCosts;
     filters: { status: string | null; type: string | null };
     generations: Paginated<AiGenerationRow>;
     plans: AiProductionPlanRow[];
@@ -59,6 +69,7 @@ const statusTone: Record<AiGenerationStatus, string> = {
 export default function AiIndex({
     provider,
     budget,
+    costs,
     filters,
     generations,
     plans,
@@ -89,7 +100,7 @@ export default function AiIndex({
     );
     const { start, stop } = usePoll(
         4000,
-        { only: ['generations', 'budget'] },
+        { only: ['generations', 'budget', 'costs'] },
         { autoStart: false },
     );
 
@@ -510,6 +521,25 @@ export default function AiIndex({
                                                         `ai.status.${row.status}`,
                                                     )}
                                                 </span>
+                                                {row.retryable && (
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        className="mt-1 h-7 px-2 text-xs"
+                                                        onClick={() =>
+                                                            router.visit(
+                                                                retry(row.id),
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                    >
+                                                        <RotateCcw aria-hidden="true" />
+                                                        {t('ai.retry')}
+                                                    </Button>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 text-right whitespace-nowrap text-muted-foreground tabular-nums">
                                                 {row.inputTokens} /{' '}
@@ -525,6 +555,76 @@ export default function AiIndex({
                         </div>
                     )}
                     <PaginationNav page={generations} />
+                </section>
+
+                <section className="space-y-4">
+                    <h2 className="font-display text-xl font-semibold">
+                        {t('ai.costs.title')}
+                    </h2>
+                    <div className="grid gap-6 lg:grid-cols-2">
+                        {(
+                            [
+                                ['daily', t('ai.costs.daily')],
+                                ['monthly', t('ai.costs.monthly')],
+                            ] as const
+                        ).map(([key, label]) => (
+                            <div
+                                key={key}
+                                className="overflow-x-auto rounded-2xl border border-border bg-card"
+                            >
+                                <table className="w-full text-sm">
+                                    <caption className="border-b border-border px-4 py-3 text-left text-sm font-medium">
+                                        {label}
+                                    </caption>
+                                    <thead className="text-left text-xs text-muted-foreground">
+                                        <tr>
+                                            <th className="px-4 py-2 font-medium">
+                                                {t('ai.costs.period')}
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium">
+                                                {t('ai.costs.count')}
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium">
+                                                {t('ai.costs.failed')}
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium">
+                                                {t('ai.history.cost')}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {costs[key].length === 0 ? (
+                                            <tr>
+                                                <td
+                                                    colSpan={4}
+                                                    className="px-4 py-6 text-center text-muted-foreground"
+                                                >
+                                                    {t('ai.costs.empty')}
+                                                </td>
+                                            </tr>
+                                        ) : (
+                                            costs[key].map((row) => (
+                                                <tr key={row.period}>
+                                                    <td className="px-4 py-2 tabular-nums">
+                                                        {row.period}
+                                                    </td>
+                                                    <td className="px-4 py-2 text-right tabular-nums">
+                                                        {row.count}
+                                                    </td>
+                                                    <td className="px-4 py-2 text-right tabular-nums">
+                                                        {row.failed}
+                                                    </td>
+                                                    <td className="px-4 py-2 text-right tabular-nums">
+                                                        {money.format(row.cost)}
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ))}
+                    </div>
                 </section>
 
                 <section className="space-y-4">

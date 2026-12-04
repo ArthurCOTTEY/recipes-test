@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $position
+ * @property int|null $recipes_count
+ */
 #[Fillable(['parent_id', 'position', 'image_path'])]
 class Category extends Model
 {

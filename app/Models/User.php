@@ -27,6 +27,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $bio
  * @property string|null $avatar_path
  * @property CarbonImmutable|null $banned_at
+ * @property int|null $recipes_count
  * @property string $email
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password

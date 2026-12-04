@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\AiGenerationStatus;
+use App\Enums\AiGenerationType;
 use App\Enums\RecipeStatus;
+use App\Jobs\Ai\TranslateRecipe;
 use App\Models\AiGeneration;
 use App\Models\AiProductionPlan;
 use App\Models\Comment;
@@ -125,4 +127,42 @@ test('comment moderation is paginated', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->has('comments.data', 30)
             ->where('comments.links.next', fn (?string $next) => str_contains((string) $next, 'page=2')));
+});
+
+test('failed generations can be retried and costs are reported per period', function () {
+    Queue::fake();
+    $recipe = Recipe::factory()->translated(['fr'])->create();
+    $failed = AiGeneration::factory()->costing(0.02)->create([
+        'type' => AiGenerationType::Translation,
+        'status' => AiGenerationStatus::Failed,
+        'locale' => 'en',
+        'subject_type' => 'recipe',
+        'subject_id' => $recipe->id,
+    ]);
+    $succeeded = AiGeneration::factory()->costing(0.5)->create();
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.ai.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('costs.daily.0.period', now()->format('Y-m-d'))
+            ->where('costs.daily.0.count', 2)
+            ->where('costs.daily.0.failed', 1)
+            ->where('costs.monthly.0.cost', 0.52));
+
+    $this->actingAs($this->editor)->post(route('admin.ai.generations.retry', $failed))->assertRedirect();
+    $this->actingAs($this->editor)->post(route('admin.ai.generations.retry', $succeeded))->assertRedirect();
+
+    $retry = AiGeneration::query()->latest('id')->firstOrFail();
+
+    expect(AiGeneration::query()->count())->toBe(3)
+        ->and($retry->type)->toBe(AiGenerationType::Translation)
+        ->and($retry->status)->toBe(AiGenerationStatus::Pending)
+        ->and($retry->locale)->toBe('en')
+        ->and($retry->subject_id)->toBe($recipe->id);
+
+    Queue::assertPushed(TranslateRecipe::class, 1);
+
+    $this->actingAs(User::factory()->moderator()->create())
+        ->post(route('admin.ai.generations.retry', $failed))
+        ->assertForbidden();
 });

@@ -33,7 +33,7 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Pages publiques : liste paginée, catégories, fiche recette (SSR, Schema.org Recipe + BreadcrumbList, hreflang par traduction existante, unités au pluriel localisé, portions ajustables).
 - ✅ Accueil éditorial alimenté par les dernières recettes publiées de la langue.
 - ✅ Espace membre : création/modification de recette (formulaire multi-sections, une langue de rédaction à la fois, onglets de traduction), brouillons, aperçu privé `noindex`, soumission.
-- ⏳ Ajout d'ingrédients au catalogue par l'équipe éditoriale (Phase 6) ; les membres choisissent aujourd'hui dans le catalogue existant.
+- ✅ Ajout d'ingrédients au catalogue par l'équipe éditoriale (`/admin/ingredients`, Phase 6) ; les membres choisissent dans le catalogue existant.
 - ✅ Upload de photos : validation (type réel, poids, dimensions, 12 max), original privé à nom aléatoire, ré-encodage GD en WebP 480/960/1600 px dans la file `images` (métadonnées EXIF supprimées, orientation corrigée), couverture, texte alternatif par langue, `srcset`.
 - ✅ Workflow de publication (draft → pending_review → published / rejected avec motif), file de modération, événement `RecipePublished`, redirections 301 écrites au changement de titre d'une recette publiée.
 - ⏳ Signalement des traductions à mettre à jour quand des lignes partagées (ingrédients, étapes) sont ajoutées dans une autre langue (traitement par la traduction IA, Phase 4).
@@ -43,7 +43,7 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Profils publics localisés (`/fr/chefs/{username}`, JSON-LD `ProfilePage`, `noindex` sans recette), abonnements et fil d'actualité du tableau de bord.
 - ✅ Notes (1–5, une par membre, jamais sur sa propre recette), commentaires en texte brut avec un niveau de réponse, favoris, collections privées ou publiques.
 - ✅ Modération des commentaires (masquer / rétablir), comptes bannis bloqués, rate limiting (`community`, `comments`).
-- ⏳ Bannissement depuis le back-office (Phase 6).
+- ✅ Bannissement depuis le back-office (Phase 6).
 
 ## Phase 4 — Intelligence artificielle ✅
 
@@ -63,11 +63,16 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
   (403/404/410/419/429/500/503), recette archivée → 410 (#16).
 - ✅ Images WebP + `srcset` (livrées en Phase 2) ; cache des sitemaps invalidé à la publication.
 
-## Phase 6 — Administration
+## Phase 6 — Administration ✅
 
-- ⏳ Tableau de bord (statistiques contenus, communauté, IA).
-- ⏳ Gestion des utilisateurs et rôles, modération, catégories/ingrédients.
-- ⏳ Supervision IA (générations, erreurs, coûts, budgets, plans).
+- ✅ Tableau de bord `/admin` : recettes par statut, couverture de traduction par langue, membres, notes,
+  commentaires, dépenses IA (#17).
+- ✅ Membres `/admin/users` : recherche, filtres, changement de rôle (administrateurs, jamais sur soi-même),
+  bannissement selon la hiérarchie des rôles, journalisation des changements (#17).
+- ✅ Catégories et ingrédients : traductions dans les 5 langues, slugs stables au renommage, suppression refusée si
+  utilisés (#17). Modération des recettes et commentaires livrée en Phases 2 et 3.
+- ✅ Supervision IA : historique filtrable, erreurs, relance des générations échouées/ignorées, coûts par jour et par
+  mois, budgets, plans de production (#18).
 
 ## Phase 7 — Stabilisation
 

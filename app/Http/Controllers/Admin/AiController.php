@@ -14,6 +14,7 @@ use App\Services\Ai\AiRecipeAssistant;
 use App\Services\Ai\BudgetGuard;
 use App\Services\Ai\Contracts\AiProvider;
 use App\Services\Localization\Localizer;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +53,7 @@ class AiController extends Controller
                 'autoPublish' => (bool) config('ai.auto_publish'),
             ],
             'budget' => $budget->usage(),
+            'costs' => $this->costs(),
             'filters' => ['status' => $status?->value, 'type' => $type?->value],
             'generations' => JsonResource::collection($generations->through(fn (AiGeneration $generation): array => $this->generation($generation))),
             'plans' => AiProductionPlan::query()->latest('id')->get()->map(fn (AiProductionPlan $plan): array => [
@@ -94,6 +96,36 @@ class AiController extends Controller
     }
 
     /**
+     * Spending per day (last 30 days) and per month (last 6 months), in UTC.
+     *
+     * @return array{daily: list<array{period: string, cost: float, count: int, failed: int}>, monthly: list<array{period: string, cost: float, count: int, failed: int}>}
+     */
+    private function costs(): array
+    {
+        $report = fn (string $format, CarbonImmutable $since): array => array_values(AiGeneration::query()
+            ->where('created_at', '>=', $since)
+            ->selectRaw('DATE_FORMAT(created_at, ?) as period', [$format])
+            ->selectRaw('SUM(cost_usd) as cost, COUNT(*) as count')
+            ->selectRaw('SUM(status = ?) as failed', [AiGenerationStatus::Failed->value])
+            ->groupBy('period')
+            ->orderByDesc('period')
+            ->toBase()
+            ->get()
+            ->map(fn (object $row): array => [
+                'period' => (string) $row->period,
+                'cost' => round((float) $row->cost, 4),
+                'count' => (int) $row->count,
+                'failed' => (int) $row->failed,
+            ])
+            ->all());
+
+        return [
+            'daily' => $report('%Y-%m-%d', CarbonImmutable::now()->subDays(29)->startOfDay()),
+            'monthly' => $report('%Y-%m', CarbonImmutable::now()->subMonths(5)->startOfMonth()),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function generation(AiGeneration $generation): array
@@ -114,6 +146,7 @@ class AiController extends Controller
             'outputTokens' => $generation->output_tokens,
             'costUsd' => (float) $generation->cost_usd,
             'error' => $generation->error,
+            'retryable' => $generation->status->isRetryable(),
             'quality' => $generation->quality_report,
             'createdAt' => $generation->created_at?->toIso8601String(),
             'recipe' => $recipe ? [

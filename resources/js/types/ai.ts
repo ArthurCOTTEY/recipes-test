@@ -30,6 +30,7 @@ export type AiGenerationRow = {
     outputTokens: number;
     costUsd: number;
     error: string | null;
+    retryable: boolean;
     quality: AiQualityReport | null;
     createdAt: string | null;
     recipe: { title: string | null; editUrl: string } | null;
@@ -73,4 +74,16 @@ export type RecipeAiState = {
         error: string | null;
         createdAt: string | null;
     }[];
+};
+
+export type AiCostRow = {
+    period: string;
+    cost: number;
+    count: number;
+    failed: number;
+};
+
+export type AiCosts = {
+    daily: AiCostRow[];
+    monthly: AiCostRow[];
 };

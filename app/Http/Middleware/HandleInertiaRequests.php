@@ -55,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'moderate' => (bool) $request->user()?->can('moderate-content'),
                     'manageAi' => (bool) $request->user()?->can('manage-ai'),
+                    'manageContent' => (bool) $request->user()?->can('manage-content'),
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

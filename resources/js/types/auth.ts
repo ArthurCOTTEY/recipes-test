@@ -15,6 +15,7 @@ export type Auth = {
     can: {
         moderate: boolean;
         manageAi: boolean;
+        manageContent: boolean;
     };
 };
 

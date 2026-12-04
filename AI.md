@@ -80,6 +80,10 @@ demande ou le plan **et** tous les contrôles réussis.
 
 Sinon la recette passe en `pending_review` avec le rapport de contrôle visible dans le back-office.
 
+Relance : une génération `failed`, `skipped_budget` ou `disabled` peut être relancée depuis le cockpit ; une nouvelle
+ligne est créée (l'originale reste dans l'historique et les coûts). Le cockpit affiche les coûts par jour (30 jours) et
+par mois (6 mois).
+
 Points d'entrée : `App\Services\Ai\AiRecipeAssistant` (cockpit `/admin/ai`, assistant de l'éditeur de recettes,
 plans de production). Les traductions IA n'écrasent jamais une traduction humaine ; l'enrichissement ne remplit que les
 champs vides. Chaque sortie est nettoyée (`TextSanitizer` : balises et caractères de contrôle retirés) puis validée par

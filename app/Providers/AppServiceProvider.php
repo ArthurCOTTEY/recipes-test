@@ -77,10 +77,12 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limits on member write actions (recipe drafts, submissions).
+     * Limits on member write actions (recipes, comments, ratings, favorites, follows).
      */
     protected function configureRateLimiting(): void
     {
+        RateLimiter::for('community', fn (Request $request): Limit => Limit::perMinute(60)->by((string) ($request->user()->id ?? $request->ip())));
+        RateLimiter::for('comments', fn (Request $request): Limit => Limit::perMinute(5)->by((string) ($request->user()->id ?? $request->ip())));
         RateLimiter::for('recipe-writes', fn (Request $request): Limit => Limit::perMinute(30)->by((string) ($request->user()->id ?? $request->ip())));
     }
 }

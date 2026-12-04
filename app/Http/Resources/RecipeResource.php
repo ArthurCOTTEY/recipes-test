@@ -7,6 +7,7 @@ use App\Models\RecipeImage;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeStep;
 use App\Models\Tag;
+use App\Services\Localization\Localizer;
 use App\Services\Recipes\IngredientFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -42,7 +43,13 @@ class RecipeResource extends JsonResource
             'totalMinutes' => $recipe->totalMinutes(),
             'servings' => $recipe->servings,
             'publishedAt' => $recipe->published_at?->toIso8601String(),
-            'author' => ['name' => $recipe->author->name, 'username' => $recipe->author->username],
+            'author' => [
+                'name' => $recipe->author->name,
+                'username' => $recipe->author->username,
+                'url' => $recipe->author->username
+                    ? app(Localizer::class)->route('cooks.show', ['username' => $recipe->author->username], absolute: false)
+                    : null,
+            ],
             'images' => $recipe->images->filter(fn (RecipeImage $image): bool => $image->isProcessed())->map(fn (RecipeImage $image): array => [
                 'url' => $image->url(),
                 'srcset' => $image->srcset(),
@@ -74,6 +81,8 @@ class RecipeResource extends JsonResource
                 'name' => $tag->translation($locale)?->name,
                 'type' => $tag->type->value,
             ])->filter(fn (array $tag): bool => $tag['name'] !== null)->values()->all(),
+            'favoritesCount' => $recipe->favorites_count,
+            'commentsCount' => $recipe->comments_count,
             'rating' => $recipe->ratings_count > 0
                 ? ['average' => (float) $recipe->rating_avg, 'count' => $recipe->ratings_count]
                 : null,

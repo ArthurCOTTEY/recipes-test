@@ -8,6 +8,7 @@ use App\Http\Resources\RecipeResource;
 use App\Models\Recipe;
 use App\Models\RecipeTranslation;
 use App\Models\SlugRedirect;
+use App\Services\Community\RecipeCommunityData;
 use App\Services\Localization\LocalizedAlternates;
 use App\Services\Localization\Localizer;
 use App\Services\Seo\RecipeSchema;
@@ -43,7 +44,7 @@ class RecipeController extends Controller
         ]);
     }
 
-    public function show(string $slug, RecipeSchema $schema, LocalizedAlternates $alternates): Response|RedirectResponse
+    public function show(Request $request, string $slug, RecipeSchema $schema, LocalizedAlternates $alternates, RecipeCommunityData $community): Response|RedirectResponse
     {
         $locale = $this->localizer->current();
 
@@ -82,6 +83,8 @@ class RecipeController extends Controller
         return Inertia::render('public/recipes/show', [
             'recipe' => (new RecipeResource($recipe))->resolve(),
             'breadcrumbs' => $breadcrumbs,
+            'comments' => $community->comments($recipe, $request->user()),
+            'viewer' => $community->viewer($recipe, $request->user()),
             'seo' => SeoMeta::make(
                 $translation->seo_title ?: $translation->title,
                 $translation->seo_description ?: $translation->summary,

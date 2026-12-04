@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import {
     ChefHat,
     Clock,
@@ -9,19 +10,30 @@ import {
     Users,
 } from 'lucide-react';
 
+import { RecipeActions } from '@/components/recipe/recipe-actions';
+import { RecipeComments } from '@/components/recipe/recipe-comments';
 import { IngredientList } from '@/components/recipe/ingredient-list';
 import { RecipeImage } from '@/components/recipe/recipe-image';
 import { Seo } from '@/components/site/seo';
 import { SiteBreadcrumbs } from '@/components/site/site-breadcrumbs';
 import { useTranslations } from '@/hooks/use-translations';
 import { formatDuration } from '@/lib/format';
-import type { Breadcrumb, RecipeDetail, RecipeStatus, SeoMeta } from '@/types';
+import type {
+    Breadcrumb,
+    RecipeComment,
+    RecipeDetail,
+    RecipeStatus,
+    RecipeViewer,
+    SeoMeta,
+} from '@/types';
 
 type Props = {
     recipe: RecipeDetail;
     breadcrumbs: Breadcrumb[];
     /** Present when an author or moderator previews an unpublished recipe. */
     preview?: { status: RecipeStatus };
+    comments?: RecipeComment[];
+    viewer?: RecipeViewer | null;
     seo: SeoMeta;
 };
 
@@ -30,6 +42,8 @@ export default function RecipeShow({
     breadcrumbs,
     seo,
     preview,
+    comments,
+    viewer = null,
 }: Props) {
     const { t, locale } = useTranslations();
     const cover =
@@ -85,7 +99,17 @@ export default function RecipeShow({
                             {recipe.summary}
                         </p>
                         <p className="text-sm text-foreground/70">
-                            {t('recipe.by', { name: recipe.author.name })}
+                            {t('recipe.author')}{' '}
+                            {recipe.author.url ? (
+                                <Link
+                                    href={recipe.author.url}
+                                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                                >
+                                    {recipe.author.name}
+                                </Link>
+                            ) : (
+                                recipe.author.name
+                            )}
                             {publishedAt && (
                                 <>
                                     {' · '}
@@ -157,6 +181,15 @@ export default function RecipeShow({
                                 </div>
                             </dl>
                         </div>
+
+                        {!preview && (
+                            <RecipeActions
+                                recipeId={recipe.id}
+                                rating={recipe.rating}
+                                favoritesCount={recipe.favoritesCount}
+                                viewer={viewer}
+                            />
+                        )}
                     </div>
 
                     <div className="order-1 aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-30px_rgb(60_30_10/0.45)] sm:aspect-[5/4] lg:order-2 lg:aspect-[4/5]">
@@ -268,6 +301,16 @@ export default function RecipeShow({
                         )}
                     </div>
                 </div>
+                {comments && (
+                    <div className="container-site max-w-3xl py-16">
+                        <RecipeComments
+                            recipeId={recipe.id}
+                            comments={comments}
+                            count={recipe.commentsCount}
+                            viewer={viewer}
+                        />
+                    </div>
+                )}
             </article>
         </>
     );

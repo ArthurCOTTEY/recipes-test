@@ -1,4 +1,5 @@
 export type * from './auth';
+export type * from './community';
 export type * from './i18n';
 export type * from './navigation';
 export type * from './recipe';

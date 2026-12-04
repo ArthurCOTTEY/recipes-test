@@ -52,13 +52,16 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 
 ### Communauté
 
-| Table               | Colonnes clés                                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| `ratings`           | user_id, recipe_id, value (1–5) — unique(user_id, recipe_id)                                       |
-| `comments`          | id, recipe_id, user_id, parent_id, locale, body, status (`visible`/`pending`/`hidden`), deleted_at |
-| `favorites`         | user_id, recipe_id — PK composite                                                                  |
-| `collections`       | id, user_id, name, slug, description, is_public                                                    |
-| `collection_recipe` | collection_id, recipe_id, position                                                                 |
+| Table               | Colonnes clés                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `ratings`           | user_id, recipe_id, value (1–5) — unique(user_id, recipe_id)                                                         |
+| `comments`          | id, recipe_id, user_id, parent_id, locale, body, status (`visible`/`hidden`), moderated_by, moderated_at, deleted_at |
+| `favorites`         | user_id, recipe_id — PK composite                                                                                    |
+| `collections`       | id, user_id, name, slug, description, is_public — unique(user_id, slug)                                              |
+| `collection_recipe` | collection_id, recipe_id, position                                                                                   |
+| `follows`           | follower_id, followed_id — PK composite                                                                              |
+
+Compteurs dénormalisés sur `recipes` (`rating_avg`, `ratings_count`, `favorites_count`, `comments_count`) recalculés par `App\Services\Recipes\RecipeStats` à chaque écriture communautaire.
 
 ### Intelligence artificielle
 
@@ -88,5 +91,6 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 | `create_catalog_tables` (categories, tags, ingredients + traductions)                                                         | 2     |
 | `create_recipes_tables` (recipes, recipe_translations, ingrédients, étapes, images + traductions, recipe_tag, slug_redirects) | 2     |
 | `add_processing_columns_to_recipe_images_table` (variants JSON, processed_at)                                                 | 2     |
+| `create_community_tables` (ratings, comments, favorites, collections, collection_recipe, follows)                             | 3     |
 
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChefHat, Globe, LayoutGrid, ShieldCheck } from 'lucide-react';
+import {
+    BookMarked,
+    ChefHat,
+    Globe,
+    Heart,
+    LayoutGrid,
+    MessageSquareWarning,
+    ShieldCheck,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -16,6 +24,9 @@ import {
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes';
 import { index as accountRecipes } from '@/routes/account/recipes';
+import { index as accountCollections } from '@/routes/account/collections';
+import { index as accountFavorites } from '@/routes/account/favorites';
+import { index as moderationComments } from '@/routes/admin/comments';
 import { review } from '@/routes/admin/recipes';
 import type { NavItem } from '@/types';
 

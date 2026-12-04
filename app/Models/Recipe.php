@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $published_at
  * @property string $rating_avg
  * @property int $ratings_count
+ * @property int $favorites_count
+ * @property int $comments_count
  * @property string|null $rejection_reason
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -136,6 +138,30 @@ class Recipe extends Model
     }
 
     /**
+     * @return HasMany<Rating, $this>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites')->withPivot('created_at');
+    }
+
+    /**
      * Recipes visible to the public.
      *
      * @param  Builder<Recipe>  $query
@@ -148,17 +174,19 @@ class Recipe extends Model
     }
 
     /**
-     * Relations needed to display recipe cards in the given locale.
+     * Relations needed to display recipe cards in the given locale. Private
+     * lists (favorites, collections, feed) pass $withFallback so that a recipe
+     * missing from the current locale is shown in another language.
      *
      * @param  Builder<Recipe>  $query
      */
-    public function scopeWithCardRelations(Builder $query, ?string $locale = null): void
+    public function scopeWithCardRelations(Builder $query, ?string $locale = null, bool $withFallback = false): void
     {
         $locale ??= app()->getLocale();
         $onlyLocale = fn ($translations) => $translations->where('locale', $locale);
 
         $query->with([
-            'translations' => $onlyLocale,
+            'translations' => $withFallback ? fn ($translations) => $translations : $onlyLocale,
             'coverImage.translations' => $onlyLocale,
             'category.translations' => $onlyLocale,
         ]);

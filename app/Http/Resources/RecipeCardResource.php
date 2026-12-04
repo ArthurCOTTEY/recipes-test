@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Recipe;
+use App\Models\RecipeTranslation;
 use App\Services\Localization\Localizer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,14 +21,15 @@ class RecipeCardResource extends JsonResource
     public function toArray(Request $request): array
     {
         $locale = app()->getLocale();
-        $translation = $this->resource->translation($locale);
+        /** @var RecipeTranslation|null $translation */
+        $translation = $this->resource->translationOrFallback($locale);
         $cover = $this->resource->coverImage;
 
         return [
             'id' => $this->resource->id,
             'title' => $translation?->title,
             'summary' => $translation?->summary,
-            'url' => app(Localizer::class)->route('recipes.show', ['slug' => $translation?->slug], absolute: false),
+            'url' => app(Localizer::class)->route('recipes.show', ['slug' => $translation?->slug], $translation?->locale, absolute: false),
             'image' => $cover ? [
                 'url' => $cover->url(),
                 'srcset' => $cover->srcset(),

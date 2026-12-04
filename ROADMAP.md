@@ -38,11 +38,12 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 - ✅ Workflow de publication (draft → pending_review → published / rejected avec motif), file de modération, événement `RecipePublished`, redirections 301 écrites au changement de titre d'une recette publiée.
 - ⏳ Signalement des traductions à mettre à jour quand des lignes partagées (ingrédients, étapes) sont ajoutées dans une autre langue (traitement par la traduction IA, Phase 4).
 
-## Phase 3 — Communauté
+## Phase 3 — Communauté ✅
 
-- ⏳ Profils publics, abonnements entre membres.
-- ⏳ Notes (1–5, une par membre), commentaires (modération), favoris, collections.
-- ⏳ Modération (file d'attente, masquage, bannissement), rate limiting.
+- ✅ Profils publics localisés (`/fr/chefs/{username}`, JSON-LD `ProfilePage`, `noindex` sans recette), abonnements et fil d'actualité du tableau de bord.
+- ✅ Notes (1–5, une par membre, jamais sur sa propre recette), commentaires en texte brut avec un niveau de réponse, favoris, collections privées ou publiques.
+- ✅ Modération des commentaires (masquer / rétablir), comptes bannis bloqués, rate limiting (`community`, `comments`).
+- ⏳ Bannissement depuis le back-office (Phase 6).
 
 ## Phase 4 — Intelligence artificielle
 

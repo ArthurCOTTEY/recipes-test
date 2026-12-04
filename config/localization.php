@@ -42,6 +42,7 @@ return [
         'categories' => ['fr' => 'categories', 'en' => 'categories', 'es' => 'categorias', 'de' => 'kategorien', 'ru' => 'kategorii'],
         'search' => ['fr' => 'recherche', 'en' => 'search', 'es' => 'buscar', 'de' => 'suche', 'ru' => 'poisk'],
         'cooks' => ['fr' => 'chefs', 'en' => 'cooks', 'es' => 'cocineros', 'de' => 'koeche', 'ru' => 'povara'],
+        'collections' => ['fr' => 'collections', 'en' => 'collections', 'es' => 'colecciones', 'de' => 'sammlungen', 'ru' => 'kollektsii'],
     ],
 
     /*

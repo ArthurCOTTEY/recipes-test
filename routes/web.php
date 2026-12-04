@@ -1,11 +1,20 @@
 <?php
 
+use App\Http\Controllers\Account\CollectionController;
+use App\Http\Controllers\Account\CollectionRecipeController;
+use App\Http\Controllers\Account\DashboardController;
+use App\Http\Controllers\Account\FavoriteController;
+use App\Http\Controllers\Account\FollowController;
 use App\Http\Controllers\Account\PreviewRecipeController;
+use App\Http\Controllers\Account\RecipeCommentController;
 use App\Http\Controllers\Account\RecipeController as AccountRecipeController;
 use App\Http\Controllers\Account\RecipeImageController;
+use App\Http\Controllers\Account\RecipeRatingController;
 use App\Http\Controllers\Account\SubmitRecipeController;
+use App\Http\Controllers\Admin\CommentModerationController;
 use App\Http\Controllers\Admin\RecipeReviewController;
 use App\Http\Controllers\Public\CategoryController;
+use App\Http\Controllers\Public\CookController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\RecipeController;
 use App\Http\Controllers\Public\RedirectToPreferredLocaleController;
@@ -40,11 +49,14 @@ foreach (app(Localizer::class)->codes() as $locale) {
 
         Route::get($segment('categories'), [CategoryController::class, 'index'])->name('categories.index');
         Route::get($segment('categories').'/{slug}', [CategoryController::class, 'show'])->name('categories.show');
+
+        Route::get($segment('cooks').'/{username}', [CookController::class, 'show'])->name('cooks.show');
+        Route::get($segment('cooks').'/{username}/'.$segment('collections').'/{slug}', [CookController::class, 'collection'])->name('cooks.collections.show');
     });
 }
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::prefix('account')->name('account.')->group(function () {
         Route::resource('recipes', AccountRecipeController::class)->only(['index', 'create', 'edit', 'destroy']);
@@ -59,12 +71,35 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('recipes/{recipe}/images/{image}', [RecipeImageController::class, 'destroy'])->name('recipes.images.destroy');
         });
         Route::get('recipes/{recipe}/preview', PreviewRecipeController::class)->name('recipes.preview');
+
+        Route::get('favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+        Route::resource('collections', CollectionController::class)->only(['index', 'show', 'destroy']);
+
+        Route::middleware('throttle:community')->group(function () {
+            Route::put('recipes/{recipe}/rating', [RecipeRatingController::class, 'store'])->name('recipes.rating.store');
+            Route::delete('recipes/{recipe}/rating', [RecipeRatingController::class, 'destroy'])->name('recipes.rating.destroy');
+            Route::post('recipes/{recipe}/favorite', [FavoriteController::class, 'store'])->name('recipes.favorite.store');
+            Route::delete('recipes/{recipe}/favorite', [FavoriteController::class, 'destroy'])->name('recipes.favorite.destroy');
+            Route::post('collections', [CollectionController::class, 'store'])->name('collections.store');
+            Route::put('collections/{collection}', [CollectionController::class, 'update'])->name('collections.update');
+            Route::post('collections/{collection}/recipes/{recipe}', [CollectionRecipeController::class, 'store'])->name('collections.recipes.store');
+            Route::delete('collections/{collection}/recipes/{recipe}', [CollectionRecipeController::class, 'destroy'])->name('collections.recipes.destroy');
+            Route::post('cooks/{user:username}/follow', [FollowController::class, 'store'])->name('cooks.follow.store');
+            Route::delete('cooks/{user:username}/follow', [FollowController::class, 'destroy'])->name('cooks.follow.destroy');
+            Route::delete('comments/{comment}', [RecipeCommentController::class, 'destroy'])->name('comments.destroy');
+        });
+
+        Route::post('recipes/{recipe}/comments', [RecipeCommentController::class, 'store'])
+            ->middleware('throttle:comments')
+            ->name('recipes.comments.store');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
         Route::get('recipes/review', [RecipeReviewController::class, 'index'])->name('recipes.review');
         Route::post('recipes/{recipe}/publish', [RecipeReviewController::class, 'publish'])->name('recipes.publish');
         Route::post('recipes/{recipe}/reject', [RecipeReviewController::class, 'reject'])->name('recipes.reject');
+        Route::get('comments', [CommentModerationController::class, 'index'])->name('comments.index');
+        Route::patch('comments/{comment}', [CommentModerationController::class, 'update'])->name('comments.update');
     });
 });
 

@@ -58,11 +58,13 @@ export type RecipeDetail = {
     totalMinutes: number;
     servings: number;
     publishedAt: string | null;
-    author: { name: string; username: string };
+    author: { name: string; username: string; url: string | null };
     images: (RecipeImage & { isCover: boolean })[];
     ingredients: RecipeIngredientLine[];
     steps: RecipeStep[];
     tags: { name: string; type: string }[];
+    favoritesCount: number;
+    commentsCount: number;
     rating: Rating | null;
 };
 

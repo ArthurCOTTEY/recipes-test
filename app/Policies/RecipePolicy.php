@@ -50,6 +50,20 @@ class RecipePolicy
         return $user->hasRole(UserRole::Moderator) && $recipe->status === RecipeStatus::PendingReview;
     }
 
+    /**
+     * Rate, comment or favorite: published recipes only, and never one's own
+     * rating (no self-promotion).
+     */
+    public function rate(User $user, Recipe $recipe): bool
+    {
+        return $recipe->isPublished() && ! $this->owns($user, $recipe);
+    }
+
+    public function interact(User $user, Recipe $recipe): bool
+    {
+        return $recipe->isPublished();
+    }
+
     private function owns(User $user, Recipe $recipe): bool
     {
         return $recipe->user_id === $user->id;

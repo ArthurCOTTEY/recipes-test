@@ -66,5 +66,8 @@
     "recipes.index.description": "Browse our recipes from around the world: starters, mains, soups and desserts explained step by step.",
     "recipes.index.eyebrow": "The notebook",
     "recipes.index.title": "All our recipes",
-    "site.tagline": "Recipes from around the world, cooked with love"
+    "site.tagline": "Recipes from around the world, cooked with love",
+    "home.latest.title": "Fresh from the stove",
+    "home.latest.subtitle": "The latest recipes published by our community and kitchen.",
+    "home.latest.all": "All recipes"
 }

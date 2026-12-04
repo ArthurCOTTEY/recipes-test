@@ -1,18 +1,20 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, BookOpenCheck, Languages, UsersRound } from 'lucide-react';
 
+import { RecipeGrid } from '@/components/recipe/recipe-grid';
 import { BrandMark } from '@/components/site/brand-mark';
 import { Seo } from '@/components/site/seo';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
 import { register } from '@/routes';
-import type { SeoMeta } from '@/types';
+import type { RecipeCard, SeoMeta } from '@/types';
 
 type HomeProps = {
     seo: SeoMeta;
+    latestRecipes: RecipeCard[];
 };
 
-export default function Home({ seo }: HomeProps) {
+export default function Home({ seo, latestRecipes }: HomeProps) {
     const { siteLinks } = usePage().props;
     const { t } = useTranslations();
 
@@ -81,6 +83,40 @@ export default function Home({ seo }: HomeProps) {
                     </div>
                 </div>
             </section>
+
+            {latestRecipes.length > 0 && (
+                <section
+                    className="container-site py-16"
+                    aria-labelledby="latest-recipes"
+                >
+                    <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                        <div className="space-y-2">
+                            <h2
+                                id="latest-recipes"
+                                className="font-display text-4xl font-semibold tracking-tight"
+                            >
+                                {t('home.latest.title')}
+                            </h2>
+                            <p className="text-muted-foreground">
+                                {t('home.latest.subtitle')}
+                            </p>
+                        </div>
+                        {siteLinks.recipes && (
+                            <Link
+                                href={siteLinks.recipes}
+                                className="inline-flex items-center gap-1.5 font-semibold text-paprika hover:underline"
+                            >
+                                {t('home.latest.all')}
+                                <ArrowRight
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
+                            </Link>
+                        )}
+                    </div>
+                    <RecipeGrid recipes={latestRecipes} />
+                </section>
+            )}
 
             <section className="container-site py-16">
                 <h2 className="mb-10 font-display text-4xl font-semibold tracking-tight">

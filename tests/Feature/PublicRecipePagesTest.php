@@ -169,3 +169,14 @@ test('a category page lists its published recipes', function () {
 test('an unknown category returns 404', function () {
     $this->get('/fr/categories/inconnue')->assertNotFound();
 });
+
+test('the home page features the latest published recipes of the locale', function () {
+    Recipe::factory()->count(7)->published()->translated(['de'])->create();
+    Recipe::factory()->published()->translated(['fr'])->create();
+
+    $this->get('/de')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('public/home')
+            ->has('latestRecipes', 6));
+});

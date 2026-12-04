@@ -66,5 +66,8 @@
     "recipes.index.description": "Explora nuestras recetas de todo el mundo: entrantes, platos, sopas y postres explicados paso a paso.",
     "recipes.index.eyebrow": "El recetario",
     "recipes.index.title": "Todas nuestras recetas",
-    "site.tagline": "Recetas del mundo, cocinadas con cariño"
+    "site.tagline": "Recetas del mundo, cocinadas con cariño",
+    "home.latest.title": "Recién salidas del fogón",
+    "home.latest.subtitle": "Las últimas recetas publicadas por la comunidad y nuestra cocina.",
+    "home.latest.all": "Todas las recetas"
 }

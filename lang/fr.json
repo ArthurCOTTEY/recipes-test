@@ -66,5 +66,8 @@
     "recipes.index.description": "Parcourez nos recettes du monde entier : entrées, plats, soupes et desserts expliqués pas à pas.",
     "recipes.index.eyebrow": "Le carnet",
     "recipes.index.title": "Toutes nos recettes",
-    "site.tagline": "Recettes du monde, cuisinées avec amour"
+    "site.tagline": "Recettes du monde, cuisinées avec amour",
+    "home.latest.title": "Fraîchement mijotées",
+    "home.latest.subtitle": "Les dernières recettes publiées par la communauté et notre cuisine.",
+    "home.latest.all": "Toutes les recettes"
 }

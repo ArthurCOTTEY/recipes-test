@@ -66,5 +66,8 @@
     "recipes.index.description": "Stöbere in unseren Rezepten aus aller Welt: Vorspeisen, Hauptgerichte, Suppen und Desserts Schritt für Schritt erklärt.",
     "recipes.index.eyebrow": "Das Kochbuch",
     "recipes.index.title": "Alle unsere Rezepte",
-    "site.tagline": "Rezepte aus aller Welt, mit Liebe gekocht"
+    "site.tagline": "Rezepte aus aller Welt, mit Liebe gekocht",
+    "home.latest.title": "Frisch vom Herd",
+    "home.latest.subtitle": "Die neuesten Rezepte unserer Community und unserer Küche.",
+    "home.latest.all": "Alle Rezepte"
 }

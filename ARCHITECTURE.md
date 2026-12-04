@@ -75,7 +75,8 @@ resources/js/
   avec le nom `{locale}.{route}` et les segments traduits (`recettes`, `recipes`, `recetas`, `rezepte`, `recepty`).
 - `/` redirige (302) vers la langue préférée (cookie → `Accept-Language` → défaut).
 - `SetLocale` fixe `app()->setLocale()` à partir du préfixe ; hors préfixe (compte, admin) : préférence utilisateur → cookie → navigateur.
-- `App\Services\Localization\LocalizedUrl` produit l'URL équivalente d'une page dans chaque langue (sélecteur de langue + hreflang).
+- `App\Services\Localization\Localizer::route()` produit l'URL d'une route dans une langue ; `LocalizedAlternates` (portée requête)
+  reçoit du contrôleur les URLs des traductions existantes (sélecteur de langue + hreflang), sinon les déduit de la route courante.
 - Les chaînes d'interface (`lang/{locale}.json`) sont partagées avec React via les props Inertia et consommées par `useTranslations()`.
 
 ## 5. Rôles et autorisations
@@ -114,13 +115,15 @@ remise à zéro/contrôle des budgets.
 
 ## 8. Journal des décisions
 
-| Date       | Décision                                                                                                                                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur).                                  |
-| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes).                                                                                                 |
-| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée.                                                    |
-| 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+.       |
-| 2026-12-04 | Langue par défaut `fr`.                                                                                                                                                                        |
-| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5).                                                                                                                                     |
-| 2026-12-04 | Typographies : Playfair Display (titres) + Manrope (texte), sous-ensembles latin, latin-ext, cyrillique. Cormorant Garamond écartée : accents français mal positionnés dans la version servie. |
-| 2026-12-04 | Métadonnées SEO rendues deux fois : par `<Seo>` (SSR) et en repli Blade dans `<x-inertia::head>` si le serveur SSR est indisponible. Tests SSR dans le groupe Pest `ssr`.                      |
+| Date       | Décision                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur).                                           |
+| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes).                                                                                                          |
+| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée.                                                             |
+| 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+.                |
+| 2026-12-04 | Langue par défaut `fr`.                                                                                                                                                                                 |
+| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5).                                                                                                                                              |
+| 2026-12-04 | Typographies : Playfair Display (titres) + Manrope (texte), sous-ensembles latin, latin-ext, cyrillique. Cormorant Garamond écartée : accents français mal positionnés dans la version servie.          |
+| 2026-12-04 | Métadonnées SEO rendues deux fois : par `<Seo>` (SSR) et en repli Blade dans `<x-inertia::head>` si le serveur SSR est indisponible. Tests SSR dans le groupe Pest `ssr`.                               |
+| 2026-12-04 | Pluriels des unités calculés côté serveur via ICU (`MessageFormatter`, catégories CLDR) et côté client via `Intl.PluralRules` pour l'ajustement des portions ; les formes sont fournies par le serveur. |
+| 2026-12-04 | `Date::use(CarbonImmutable)` : les PHPDoc des modèles déclarent `CarbonImmutable`.                                                                                                                      |

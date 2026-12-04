@@ -9,8 +9,11 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 2. **Données invariantes hors traduction.** Quantités, unités (enum), durées, portions, difficulté, ordre des étapes
    sont stockés dans les tables principales : une traduction ne peut pas les modifier.
 3. **Statuts en enums PHP** stockés en `string` (lisibles, extensibles sans migration d'enum MySQL).
-4. **Agrégats dénormalisés** (`rating_avg`, `ratings_count`, `favorites_count`, `comments_count`) recalculés par Actions/Jobs.
-5. **Suppression douce** (`softDeletes`) pour recettes et commentaires.
+4. **Unités** : codes stables (`g`, `tbsp`, `clove`…) ; libellés par langue et par catégorie de pluriel CLDR dans
+   `lang/{locale}/units.php` (le russe distingue `one`/`few`/`many`). Un test vérifie que chaque unité fléchie couvre
+   toutes les catégories de chaque langue.
+5. **Agrégats dénormalisés** (`rating_avg`, `ratings_count`, `favorites_count`, `comments_count`) recalculés par Actions/Jobs.
+6. **Suppression douce** (`softDeletes`) pour recettes et commentaires.
 
 ## Schéma (cible)
 
@@ -78,10 +81,11 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 
 ## Migrations réalisées
 
-| Migration                                                 | Phase |
-| --------------------------------------------------------- | ----- |
-| Tables du Starter Kit (users, cache, jobs, passkeys, 2FA) | 0     |
-
-| `add_profile_and_role_columns_to_users_table` (username, role, locale, bio, avatar_path, banned_at) | 1 |
+| Migration                                                                                                                     | Phase |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Tables du Starter Kit (users, cache, jobs, passkeys, 2FA)                                                                     | 0     |
+| `add_profile_and_role_columns_to_users_table` (username, role, locale, bio, avatar_path, banned_at)                           | 1     |
+| `create_catalog_tables` (categories, tags, ingredients + traductions)                                                         | 2     |
+| `create_recipes_tables` (recipes, recipe_translations, ingrédients, étapes, images + traductions, recipe_tag, slug_redirects) | 2     |
 
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

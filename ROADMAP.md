@@ -29,11 +29,12 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 
 ## Phase 2 — Recettes
 
-- ⏳ Modèle de données (recettes, traductions, ingrédients, étapes, catégories, tags, images) + factories + seeders.
-- ⏳ Pages publiques : accueil, liste paginée, catégorie, fiche recette (SSR, Schema.org Recipe + BreadcrumbList).
+- ✅ Modèle de données (recettes, traductions, ingrédients, étapes, catégories, tags, images) + factories + seeders (3 recettes de démonstration en 5 langues).
+- ✅ Pages publiques : liste paginée, catégories, fiche recette (SSR, Schema.org Recipe + BreadcrumbList, hreflang par traduction existante, unités au pluriel localisé, portions ajustables).
+- 🚧 Accueil éditorial alimenté par les recettes (sélection, dernières recettes).
 - ⏳ Espace membre : création/modification de recette (formulaire multi-sections), soumission, brouillons.
 - ⏳ Upload de photos (validation, ré-encodage WebP, variantes).
-- ⏳ Workflow de publication (draft → pending_review → published), redirections de slug.
+- 🚧 Workflow de publication (draft → pending_review → published). Lecture des redirections 301 de slug ✅ ; écriture à la modification du titre ⏳.
 
 ## Phase 3 — Communauté
 

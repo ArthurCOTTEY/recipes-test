@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Services\Localization\LocalizedAlternates;
+use App\Services\Localization\Localizer;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Localizer::class);
+        $this->app->scoped(LocalizedAlternates::class);
     }
 
     /**
@@ -24,6 +31,21 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureGates();
+    }
+
+    /**
+     * Global abilities derived from the role hierarchy.
+     *
+     * @see ARCHITECTURE.md (Rôles et autorisations)
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('access-admin', fn (User $user): bool => $user->hasRole(UserRole::Moderator));
+        Gate::define('moderate-content', fn (User $user): bool => $user->hasRole(UserRole::Moderator));
+        Gate::define('manage-content', fn (User $user): bool => $user->hasRole(UserRole::Editor));
+        Gate::define('manage-ai', fn (User $user): bool => $user->hasRole(UserRole::Editor));
+        Gate::define('manage-users', fn (User $user): bool => $user->hasRole(UserRole::Admin));
     }
 
     /**
@@ -32,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        Model::preventLazyLoading(! app()->isProduction());
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

@@ -114,11 +114,13 @@ remise à zéro/contrôle des budgets.
 
 ## 8. Journal des décisions
 
-| Date       | Décision                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur).                            |
-| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes).                                                                                           |
-| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée.                                              |
-| 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+. |
-| 2026-12-04 | Langue par défaut `fr`.                                                                                                                                                                  |
-| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5).                                                                                                                               |
+| Date       | Décision                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | Installeur Laravel installé via `composer global require laravel/installer` (PHP 8.3 et Composer déjà présents ; `php.new` inaccessible depuis le conteneur).                                  |
+| 2026-12-04 | Tests sur MySQL au lieu de SQLite en mémoire, pour garantir la parité (FULLTEXT, contraintes).                                                                                                 |
+| 2026-12-04 | `CLAUDE.md`, `AGENTS.md`, `boost.json`, `.mcp.json`, `.claude/skills` retirés du `.gitignore` du kit : documentation permanente versionnée.                                                    |
+| 2026-12-04 | `cloud skills:install` non exécuté : la CLI Laravel Cloud exige PHP ≥ 8.4.1 (conteneur en 8.3). Boost a installé la compétence `deploying-to-cloud`. À refaire sur un poste en PHP 8.4+.       |
+| 2026-12-04 | Langue par défaut `fr`.                                                                                                                                                                        |
+| 2026-12-04 | Rôles par enum plutôt que paquet de permissions (voir §5).                                                                                                                                     |
+| 2026-12-04 | Typographies : Playfair Display (titres) + Manrope (texte), sous-ensembles latin, latin-ext, cyrillique. Cormorant Garamond écartée : accents français mal positionnés dans la version servie. |
+| 2026-12-04 | Métadonnées SEO rendues deux fois : par `<Seo>` (SSR) et en repli Blade dans `<x-inertia::head>` si le serveur SSR est indisponible. Tests SSR dans le groupe Pest `ssr`.                      |

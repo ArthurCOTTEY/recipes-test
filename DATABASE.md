@@ -82,4 +82,6 @@ MySQL 8 · `utf8mb4` / `utf8mb4_unicode_ci` · moteur InnoDB · clés étrangèr
 | --------------------------------------------------------- | ----- |
 | Tables du Starter Kit (users, cache, jobs, passkeys, 2FA) | 0     |
 
+| `add_profile_and_role_columns_to_users_table` (username, role, locale, bio, avatar_path, banned_at) | 1 |
+
 (Ce tableau est mis à jour à chaque PR qui ajoute une migration.)

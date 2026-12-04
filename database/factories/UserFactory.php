@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -33,7 +34,37 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'role' => UserRole::Member,
+            'locale' => null,
         ];
+    }
+
+    /**
+     * Give the user a specific role.
+     */
+    public function role(UserRole $role): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => $role]);
+    }
+
+    public function admin(): static
+    {
+        return $this->role(UserRole::Admin);
+    }
+
+    public function editor(): static
+    {
+        return $this->role(UserRole::Editor);
+    }
+
+    public function moderator(): static
+    {
+        return $this->role(UserRole::Moderator);
+    }
+
+    public function banned(): static
+    {
+        return $this->state(fn (array $attributes) => ['banned_at' => now()]);
     }
 
     /**

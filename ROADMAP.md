@@ -17,13 +17,15 @@ Chaque phase se termine par un compte rendu (fonctionnalités, migrations, tests
 
 ## Phase 1 — Fondations
 
-- ⏳ CI GitHub Actions (MySQL + Redis) : tests, Larastan, Pint, TypeScript, lint, build SSR.
-- ⏳ Localisation : `config/localization.php`, middleware `SetLocale`, routes publiques préfixées, segments traduits, négociation de langue.
-- ⏳ Chaînes d'interface `lang/{fr,en,es,de,ru}.json` + `useTranslations()` + test de complétude.
-- ⏳ Rôles (`UserRole`), Gates, champ `locale`/`username` sur `users`.
-- ⏳ Design system : palette, typographie (latin + cyrillique), layout public éditorial, en-tête, pied de page, sélecteur de langue.
-- ⏳ Inertia SSR activé et vérifié par test HTML.
-- ⏳ Composant `<Seo>` (title, description, canonical, hreflang, Open Graph).
+- ✅ CI GitHub Actions (MySQL + Redis) : tests, Larastan, Pint, TypeScript, lint, build SSR.
+- ✅ Localisation : `config/localization.php`, middleware `SetLocale`, routes publiques préfixées, segments traduits, négociation de langue.
+- ✅ Chaînes d'interface `lang/{fr,en,es,de,ru}.json` + `useTranslations()` + test de complétude.
+- ✅ Rôles (`UserRole`), Gates, champ `locale`/`username` sur `users`.
+- ✅ Design system : palette, typographie (latin + cyrillique), layout public éditorial, en-tête, pied de page, sélecteur de langue.
+- ✅ Inertia SSR activé et vérifié par test HTML.
+- ✅ Composant `<Seo>` (title, description, canonical, hreflang, Open Graph).
+
+- ⏳ Traduction des pages d'authentification et de paramètres du Starter Kit (encore en anglais).
 
 ## Phase 2 — Recettes
 

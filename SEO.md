@@ -24,7 +24,7 @@ Le SEO est une exigence de premier rang : **aucune** fonctionnalité publique n'
 
 - Slugs en minuscules ASCII translittérés (le russe est translittéré).
 - Changement de slug → entrée `slug_redirects` → redirection **301**.
-- `/` → 302 vers la langue négociée ; `x-default` pointe vers `/`.
+- `/` → 302 vers la langue négociée ; `x-default` pointe vers la version dans la langue par défaut (`fr`).
 
 ## 3. Métadonnées par page
 
